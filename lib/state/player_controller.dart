@@ -1,3 +1,4 @@
+import 'youtube_embed_controller.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 import 'dart:async';
 import 'dart:math';
