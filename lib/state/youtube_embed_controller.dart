@@ -148,6 +148,7 @@ class YoutubeEmbedController extends ChangeNotifier
   bool _sessionHadPlayer = false;
   bool _pausedForBackground = false;
   bool _isPlaying = false;
+  bool _showVideo = true;
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
   bool _appResumed = true;
@@ -166,6 +167,8 @@ class YoutubeEmbedController extends ChangeNotifier
   String? get resolvedVideoId => _resolvedVideoId;
   bool get pausedForBackground => _pausedForBackground;
   bool get isPlaying => _isPlaying;
+  bool get showVideo => _showVideo;
+  void toggleVideo() { _showVideo = !_showVideo; notifyListeners(); }
 
   /// Posisi & durasi video dari IFrame API (pesan `time:` berkala),
   /// untuk seekbar Now Playing yang sama dengan lagu biasa.
@@ -335,7 +338,24 @@ class YoutubeEmbedController extends ChangeNotifier
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    handleLifecycleState(state);
+    if (state == AppLifecycleState.resumed) {
+      _appResumed = true;
+      _pausedForBackground = false;
+      if (_isPlaying) {
+        _runJs('if (window.noctunePlayer && noctunePlayer.playVideo) { noctunePlayer.playVideo(); }');
+      }
+      notifyListeners();
+    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+      // Tetap lanjut putar di background (jangan di-pause)
+      _appResumed = false;
+      if (_isPlaying) {
+        Future.delayed(const Duration(milliseconds: 250), () {
+          if (_isPlaying && !_disposed) {
+            _runJs('if (window.noctunePlayer && noctunePlayer.playVideo) { noctunePlayer.playVideo(); }');
+          }
+        });
+      }
+    }
   }
 
   @visibleForTesting
