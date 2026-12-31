@@ -56,12 +56,27 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
+    private fun forceResumeWebViews(view: android.view.View?) {
+        if (view == null) return
+        if (view is WebView) {
+            try {
+                view.onResume()
+                view.resumeTimers()
+            } catch (_: Throwable) {}
+        } else if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) {
+                forceResumeWebViews(view.getChildAt(i))
+            }
+        }
+    }
+
     override fun onPause() {
         super.onPause()
         if (keepAliveActive) {
-            try {
-                WebView(this).resumeTimers()
-            } catch (_: Throwable) {}
+            val root = window?.decorView
+            forceResumeWebViews(root)
+            root?.postDelayed({ if (keepAliveActive) forceResumeWebViews(root) }, 120L)
+            root?.postDelayed({ if (keepAliveActive) forceResumeWebViews(root) }, 400L)
         }
     }
 
