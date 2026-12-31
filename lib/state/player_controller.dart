@@ -1,3 +1,4 @@
+import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -490,18 +491,32 @@ class PlayerController extends ChangeNotifier {
     _activating = true;
     try {
       if (entry.isYouTube) {
+        _embed?.close();
         _segmentStart = _queueIndex;
-        _segmentLength = 0;
-        await handler.setExternalEntry(entry);
-        final keepMinimized = _embed?.isMiniVisible ?? false;
-        _embed?.loadUnifiedItem(
-          YouTubeEmbedItem(
-            videoId: entry.youtubeVideoId,
+        _segmentLength = 1;
+        final yt = YoutubeExplode();
+        try {
+          final manifest = await yt.videos.streams.getManifest(
+            entry.youtubeVideoId,
+            ytClients: [YoutubeApiClient.ios, YoutubeApiClient.androidVr],
+          );
+          final audioInfo = manifest.audioOnly.withHighestBitrate();
+          final resolved = QueueEntry(
+            id: entry.id,
             title: entry.title,
             artist: entry.artist,
-          ),
-          keepMinimized: keepMinimized,
-        );
+            album: entry.album,
+            uri: audioInfo.url,
+            sourceType: SourceType.server,
+            qualityLabel: 'YT Audio',
+            duration: entry.duration,
+            artUri: entry.artUri ?? Uri.parse('https://https://ytimg.com{entry.youtubeVideoId}/hqdefault.jpg'),
+            youtubeVideoId: entry.youtubeVideoId,
+          );
+          await handler.setQueueAndPlay([resolved], 0);
+        } finally {
+          yt.close();
+        }
       } else {
         _embed?.close();
         // Muat segmen non-YouTube berurutan mulai dari sini agar
@@ -653,11 +668,6 @@ class PlayerController extends ChangeNotifier {
   }
 
   Future<void> seek(Duration position) async {
-    if (currentEntry?.isYouTube ?? false) {
-      _embed?.seekTo(position);
-      notifyListeners();
-      return;
-    }
     await handler.seek(position);
   }
 
