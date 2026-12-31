@@ -263,7 +263,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                 color: palette.card,
                 borderRadius: BorderRadius.circular(999),
                 child: InkWell(
-                  onTap: () => controller.switchVideoMode(!embed.showVideo),
+                  onTap: () => context.read<PlayerController>().switchVideoMode(!embed.showVideo),
                   borderRadius: BorderRadius.circular(999),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
