@@ -16,12 +16,16 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: Generate Android wrapper & restore custom files
+      - name: Generate Android wrapper & set compileSdk 36
         run: |
           mkdir -p /tmp/backup_android
           cp -r android/* /tmp/backup_android/ 2>/dev/null || true
           flutter create --platforms=android --org com.noctune.app .
           cp -rf /tmp/backup_android/* android/ 2>/dev/null || true
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/g' android/app/build.gradle.kts 2>/dev/null || true
+          sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/g' android/app/build.gradle 2>/dev/null || true
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle.kts 2>/dev/null || true
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/g' android/app/build.gradle 2>/dev/null || true
       - name: Install dependencies
         run: flutter pub get
       - name: Build APK release
