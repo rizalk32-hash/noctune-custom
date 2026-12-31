@@ -574,7 +574,7 @@ class PlayerController extends ChangeNotifier {
     }
     if (!embed.hasSession || embed.blockedMessage != null) {
       embed.loadUnifiedItem(
-        YoutubeEmbedItem(
+        YouTubeEmbedItem(
           videoId: entry.youtubeVideoId,
           title: entry.title,
           artist: entry.artist,
