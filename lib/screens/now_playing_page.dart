@@ -171,7 +171,24 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                   return SizedBox(
                     width: size,
                     height: size,
-                    child: Container(
+                    child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (!embed.showVideo)
+                        ArtworkImage(
+                          localSongId: entry.localSongId,
+                          contentUri: entry.artworkContentUri,
+                          artUri: entry.artUri,
+                          size: size,
+                          borderRadius: 18,
+                          outlined: true,
+                          fallbackIcon: Icons.music_note,
+                        ),
+                      Opacity(
+                        opacity: embed.showVideo ? 1.0 : 0.01,
+                        child: IgnorePointer(
+                          ignoring: !embed.showVideo,
+                          child: Container(
                       color: Colors.black,
                       child: embed.checking
                           ? const Center(child: CircularProgressIndicator())
@@ -234,10 +251,54 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                                       controller: webViewController,
                                     ),
                     ),
-                  );
-                },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            if (isYouTube) ...[
+              const SizedBox(height: 12),
+              Material(
+                color: palette.card,
+                borderRadius: BorderRadius.circular(999),
+                child: InkWell(
+                  onTap: embed.toggleVideo,
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: palette.textSecondary.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          embed.showVideo ? Icons.videocam : Icons.videocam_off,
+                          size: 16,
+                          color: palette.accent,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          embed.showVideo ? "Video: ON" : "Video: OFF (Audio)",
+                          style: TextStyle(
+                            color: palette.textPrimary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-              const SizedBox(height: 20),
+            ],
+            const SizedBox(height: 20),
               Text(
                 mediaItem?.title ?? entry.title,
                 textAlign: TextAlign.center,
