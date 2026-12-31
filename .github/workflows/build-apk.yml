@@ -20,7 +20,8 @@ jobs:
         run: |
           mkdir -p /tmp/backup_android
           cp -r android/* /tmp/backup_android/ 2>/dev/null || true
-          flutter create --platforms=android --org com.noctune.app .
+          flutter create --platforms=android --org com.kunam --project-name noctune .
+          rm -rf android/app/src/main/kotlin/com/kunam/noctune/*
           cp -rf /tmp/backup_android/* android/ 2>/dev/null || true
           python3 - << 'PY'
           import glob, re
