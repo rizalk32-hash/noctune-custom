@@ -250,7 +250,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                                       key: embed.webViewKey,
                                       controller: webViewController,
                                     ),
-                    ),
                           ),
                         ),
                       ),
