@@ -55,7 +55,7 @@ class YoutubeEmbedMiniPlayer extends StatelessWidget {
                       ArtworkImage(
                         localSongId: entry?.localSongId,
                         contentUri: entry?.artworkContentUri,
-                        artUri: entry?.artUri ?? item?.thumbnailUrl,
+                        artUri: entry?.artUri,
                         size: 44,
                         borderRadius: spec.cardRadius * 0.6,
                         fallbackIcon: Icons.play_circle_outline,
