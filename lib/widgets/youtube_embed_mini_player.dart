@@ -2,24 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../state/player_controller.dart';
 import '../state/youtube_embed_controller.dart';
 import '../theme/app_theme.dart';
+import 'artwork_image.dart';
 
-/// Mini player embed YouTube melayang: kotak video tepat 200x200
-/// (minimum aturan embed) di atas layar utama, dengan bar kecil
-/// DI ATAS kotak video untuk judul + tombol perbesar + tombol X.
-///
-/// Area video sendiri bersih tanpa overlay apa pun: kontrol,
-/// branding, dan iklan player resmi utuh dan bisa diketuk.
-/// Widget WebView di sini adalah widget yang sama (GlobalKey sama)
-/// dengan yang di halaman embed besar, jadi lagu tidak reload saat
-/// mengecil/membesar dan antrean tetap lanjut saat lagu selesai.
 class YoutubeEmbedMiniPlayer extends StatelessWidget {
   const YoutubeEmbedMiniPlayer({super.key, required this.onExpand});
 
-  /// Buka halaman embed besar. Dipanggil sinkron setelah
-  /// controller.expand() agar WebView berpindah parent dalam satu
-  /// frame yang sama.
   final VoidCallback onExpand;
 
   @override
@@ -27,13 +17,123 @@ class YoutubeEmbedMiniPlayer extends StatelessWidget {
     final palette = context.palette;
     final spec = context.styleSpec;
     final embed = context.watch<YoutubeEmbedController>();
+    final controller = context.watch<PlayerController>();
     if (!embed.isMiniVisible) return const SizedBox.shrink();
     final item = embed.currentItem;
     final webViewController = embed.webViewController;
+    final entry = controller.currentEntry;
+
+    if (!embed.showVideo) {
+      return Positioned(
+        left: 10,
+        right: 10,
+        bottom: 6,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: spec.decoration(palette),
+          child: Row(
+            children: [
+              // WebView tetap menempel 1x1 agar audio tidak reload/putus
+              SizedBox(
+                width: 1,
+                height: 1,
+                child: webViewController != null
+                    ? WebViewWidget(
+                        key: embed.webViewKey,
+                        controller: webViewController,
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(spec.cardRadius),
+                  onTap: () {
+                    if (embed.expand()) onExpand();
+                  },
+                  child: Row(
+                    children: [
+                      ArtworkImage(
+                        localSongId: entry?.localSongId,
+                        contentUri: entry?.artworkContentUri,
+                        artUri: entry?.artUri ?? item?.thumbnailUrl,
+                        size: 44,
+                        borderRadius: spec.cardRadius * 0.6,
+                        fallbackIcon: Icons.play_circle_outline,
+                      ),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              item?.title ?? entry?.title ?? 'YouTube',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: palette.textPrimary,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                            Text(
+                              item?.artist ?? entry?.artist ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: palette.textSecondary,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: Icon(Icons.skip_previous, color: palette.textPrimary),
+                onPressed: controller.previous,
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  color: palette.accent,
+                  borderRadius: BorderRadius.circular(spec.buttonRadius),
+                  border: spec.outlineWidth <= 0
+                      ? null
+                      : Border.all(
+                          color: spec.outlineFor(palette),
+                          width: spec.outlineWidth,
+                        ),
+                  boxShadow: spec.hardShadow ? spec.shadowsFor(palette) : null,
+                ),
+                child: IconButton(
+                  icon: Icon(
+                    embed.isPlaying ? Icons.pause : Icons.play_arrow,
+                    color: palette.onAccent,
+                  ),
+                  onPressed: () {
+                    if (embed.isPlaying) {
+                      embed.pause();
+                    } else {
+                      embed.play();
+                    }
+                  },
+                ),
+              ),
+              IconButton(
+                icon: Icon(Icons.skip_next, color: palette.textPrimary),
+                onPressed: controller.next,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Positioned(
       right: 12,
-      // Di atas navigasi bawah (dan mini player lokal bila tampil).
       bottom: 96,
       child: Material(
         elevation: spec.hardShadow ? 0 : 12,
@@ -52,7 +152,6 @@ class YoutubeEmbedMiniPlayer extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Bar di luar/di atas area video, bukan overlay.
               SizedBox(
                 height: 40,
                 child: Row(
@@ -62,7 +161,7 @@ class YoutubeEmbedMiniPlayer extends StatelessWidget {
                       child: Text(
                         item == null
                             ? 'YouTube'
-                            : '${item.title} — ${item.artist}',
+                            : '\${item.title} - \${item.artist}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -102,7 +201,6 @@ class YoutubeEmbedMiniPlayer extends StatelessWidget {
                   ],
                 ),
               ),
-              // Area video tepat 200x200, bersih tanpa overlay.
               SizedBox(
                 width: 200,
                 height: 200,
