@@ -1,4 +1,4 @@
-package com.example.music_player
+package com.kunam.noctune
 
 import android.app.Activity
 import android.content.ActivityNotFoundException

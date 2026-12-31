@@ -1,4 +1,4 @@
-package com.example.music_player
+package com.kunam.noctune
 
 import android.content.Intent
 import android.util.Log
