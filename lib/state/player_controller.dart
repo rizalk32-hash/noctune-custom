@@ -285,7 +285,7 @@ class PlayerController extends ChangeNotifier {
       : handler.player.position;
   Duration get duration {
     final entry = currentEntry;
-    if (entry?.isYouTube ?? false) {
+    if ((entry?.isYouTube ?? false) && (_embed?.showVideo ?? true)) {
       final d = _embed?.duration ?? Duration.zero;
       return d > Duration.zero ? d : (entry?.duration ?? Duration.zero);
     }
@@ -537,14 +537,43 @@ class PlayerController extends ChangeNotifier {
 
   /// Pastikan item YouTube saat ini termuat di embed (mis. setelah
   /// mini ditutup X / terblokir lalu Now Playing dibuka lagi).
+  Future<void> switchVideoMode(bool showVideo) async {
+    final entry = currentEntry;
+    final embed = _embed;
+    if (embed != null && embed.showVideo != showVideo) {
+      embed.toggleVideo();
+    }
+    if (entry == null || !entry.isYouTube) return;
+    if (showVideo) {
+      await handler.stop();
+      ensureEmbedLoaded();
+    } else {
+      final pos = embed?.position ?? Duration.zero;
+      embed?.close();
+      await _activate(_queueIndex);
+      if (pos > Duration.zero) {
+        await Future.delayed(const Duration(milliseconds: 300));
+        await seek(pos);
+      }
+    }
+    notifyListeners();
+  }
+
   void ensureEmbedLoaded() {
     final entry = currentEntry;
     if (entry == null || !entry.isYouTube) return;
     final embed = _embed;
     if (embed == null) return;
+    if (!embed.showVideo) {
+      embed.close();
+      if (!isPlaying && !handler.player.playing) {
+        unawaited(_activate(_queueIndex));
+      }
+      return;
+    }
     if (!embed.hasSession || embed.blockedMessage != null) {
       embed.loadUnifiedItem(
-        YouTubeEmbedItem(
+        YoutubeEmbedItem(
           videoId: entry.youtubeVideoId,
           title: entry.title,
           artist: entry.artist,

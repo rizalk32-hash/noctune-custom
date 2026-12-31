@@ -152,7 +152,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                   // Ukuran yang sama untuk cover dan player embed:
                   // persegi maks 340, minimum 200 (aturan embed).
                   final size = constraints.maxWidth.clamp(200.0, 340.0);
-                  if (!isYouTube) {
+                  if (!isYouTube || !embed.showVideo) {
                     return ArtworkImage(
                       localSongId: entry.localSongId,
                       contentUri: entry.artworkContentUri,
@@ -263,7 +263,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                 color: palette.card,
                 borderRadius: BorderRadius.circular(999),
                 child: InkWell(
-                  onTap: embed.toggleVideo,
+                  onTap: () => controller.switchVideoMode(!embed.showVideo),
                   borderRadius: BorderRadius.circular(999),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
