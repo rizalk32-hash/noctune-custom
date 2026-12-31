@@ -174,7 +174,21 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                     child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Container(
+                      if (!embed.showVideo)
+                        ArtworkImage(
+                          localSongId: entry.localSongId,
+                          contentUri: entry.artworkContentUri,
+                          artUri: entry.artUri,
+                          size: size,
+                          borderRadius: 18,
+                          outlined: true,
+                          fallbackIcon: Icons.music_note,
+                        ),
+                      Opacity(
+                        opacity: embed.showVideo ? 1.0 : 0.01,
+                        child: IgnorePointer(
+                          ignoring: !embed.showVideo,
+                          child: Container(
                       color: Colors.black,
                       child: embed.checking
                           ? const Center(child: CircularProgressIndicator())
@@ -236,23 +250,9 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                                       key: embed.webViewKey,
                                       controller: webViewController,
                                     ),
-                        ),
-                      ),
-                      if (!embed.showVideo)
-                        Positioned.fill(
-                          child: Container(
-                            color: palette.background,
-                            child: ArtworkImage(
-                              localSongId: entry.localSongId,
-                              contentUri: entry.artworkContentUri,
-                              artUri: entry.artUri,
-                              size: size,
-                              borderRadius: 18,
-                              outlined: true,
-                              fallbackIcon: Icons.music_note,
-                            ),
                           ),
                         ),
+                      ),
                     ],
                   ),
                 );
