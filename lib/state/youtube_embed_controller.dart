@@ -242,6 +242,8 @@ class YoutubeEmbedController extends ChangeNotifier
   /// Play ditolak saat aplikasi tidak di foreground: tidak ada
   /// background playback embed.
   void play() {
+    _runJs('window.__keepPlaying = true;');
+    _bgKeepAliveChannel.invokeMethod('start').catchError((_) {});
     if (!_appResumed || !_hasActivePlayer) return;
     _pausedForBackground = false;
     _runJs('if (window.noctunePlayer && noctunePlayer.playVideo) '
@@ -249,6 +251,8 @@ class YoutubeEmbedController extends ChangeNotifier
   }
 
   void pause() {
+    _runJs('window.__keepPlaying = false;');
+    _bgKeepAliveChannel.invokeMethod('stop').catchError((_) {});
     _isPlaying = false;
     _pausePlayer();
     notifyListeners();
@@ -631,6 +635,13 @@ class YoutubeEmbedController extends ChangeNotifier
 <div id="player"></div>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
+  window.__keepPlaying = false;
+  try {
+    Object.defineProperty(document, 'hidden', { get: function() { return false; } });
+    Object.defineProperty(document, 'visibilityState', { get: function() { return 'visible'; } });
+    document.addEventListener('visibilitychange', function(e) { e.stopImmediatePropagation(); }, true);
+    window.addEventListener('pagehide', function(e) { e.stopImmediatePropagation(); }, true);
+  } catch (e) {}
   var noctunePlayer = null;
   function onYouTubeIframeAPIReady() {
     noctunePlayer = new YT.Player('player', {
@@ -646,12 +657,22 @@ class YoutubeEmbedController extends ChangeNotifier
       events: {
         onStateChange: function(event) {
           if (event.data === YT.PlayerState.ENDED) {
-            NoctuneYT.postMessage('ended');
-          } else if (event.data === YT.PlayerState.PLAYING) {
-            NoctuneYT.postMessage('playing');
-          } else if (event.data === YT.PlayerState.PAUSED) {
+          window.__keepPlaying = false;
+          NoctuneYT.postMessage('ended');
+        } else if (event.data === YT.PlayerState.PLAYING) {
+          window.__keepPlaying = true;
+          NoctuneYT.postMessage('playing');
+        } else if (event.data === YT.PlayerState.PAUSED) {
+          if (window.__keepPlaying && document.hasFocus && !document.hasFocus()) {
+            setTimeout(function() {
+              if (window.__keepPlaying && noctunePlayer && noctunePlayer.playVideo) {
+                noctunePlayer.playVideo();
+              }
+            }, 150);
+          } else {
             NoctuneYT.postMessage('paused');
           }
+        }
         },
         onError: function(event) {
           NoctuneYT.postMessage('error:' + event.data);
