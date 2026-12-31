@@ -356,7 +356,7 @@ class YoutubeEmbedController extends ChangeNotifier
       // Tetap lanjut putar di background (jangan di-pause)
       _appResumed = false;
       if (_isPlaying) {
-        for (final delay in) {
+        for (final delay in <int>[150, 400, 900]) {
           Future.delayed(Duration(milliseconds: delay), () {
             if (_isPlaying && !_disposed) {
               _runJs('if (window.noctunePlayer && noctunePlayer.playVideo) { noctunePlayer.playVideo(); }');
