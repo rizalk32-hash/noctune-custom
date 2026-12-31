@@ -1,0 +1,53 @@
+name: music_player
+description: "Music player Android: lagu lokal, radio FLAC lossless gratis, dan streaming hi-res dari server pribadi (Navidrome/Subsonic & Jellyfin)."
+publish_to: 'none'
+version: 1.6.4+23
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.32.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # Pemutaran audio + background + notifikasi media.
+  # PENTING: just_audio 0.9.x dipakai karena API ConcatenatingAudioSource
+  # di kode ini sesuai versi tersebut. Jangan naikkan ke 0.10+ tanpa
+  # menyesuaikan lib/services/audio_handler.dart (setAudioSources).
+  just_audio: ^0.9.46
+  audio_service: ^0.18.15
+  audio_session: ^0.1.25
+
+  # Scan lagu lokal dari MediaStore Android.
+  on_audio_query_pluse: ^3.0.7
+  permission_handler: ^11.3.1
+
+  # State & penyimpanan.
+  provider: ^6.1.2
+  shared_preferences: ^2.3.3
+  flutter_secure_storage: ^9.2.2
+
+  # Klien server pribadi (Subsonic/Navidrome & Jellyfin).
+  http: ^1.2.2
+  crypto: ^3.0.6
+
+  # Menggabungkan stream posisi + durasi untuk seekbar.
+  rxdart: ^0.28.0
+
+  # Pilih file CSV/JSON ekspor playlist Spotify.
+  file_picker: ^8.3.7
+
+  # Folder unduhan aplikasi untuk lagu offline.
+  path_provider: ^2.1.5
+  # Player embed resmi YouTube (IFrame Player API) di dalam Noctune.
+  webview_flutter: ^4.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

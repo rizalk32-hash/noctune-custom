@@ -1,0 +1,7 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # URL stream berisi token tidak boleh masuk log; aturan ini membantu
+    # menangkap print() yang tertinggal saat pengembangan.
+    avoid_print: true

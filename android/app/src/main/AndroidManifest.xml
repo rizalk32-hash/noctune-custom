@@ -1,0 +1,113 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Baca lagu lokal: Android 13+ -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- Dibutuhkan on_audio_query untuk akses library & cover art:
+         plugin mewajibkan READ_MEDIA_AUDIO dan READ_MEDIA_IMAGES
+         keduanya granted di Android 13+, kalau tidak querySongs
+         melempar MissingPermissions. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <!-- Baca lagu lokal: Android 12 ke bawah (plugin juga mewajibkan
+         WRITE_EXTERNAL_STORAGE di versi ini) -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+
+    <!-- Notifikasi pemutaran: Android 13+ -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Background playback (audio_service) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Streaming radio & server pribadi -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Equalizer/effects native + deteksi output DAC/headphone -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <application
+        android:label="Noctune Music Player"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:networkSecurityConfig="@xml/network_security_config">
+        <!--
+          v20: cleartext http TIDAK lagi global
+          (atribut cleartext global dihapus). network_security_config
+          hanya mengizinkan http ke 127.0.0.1, localhost, dan
+          10.0.2.2 (server pribadi di HP yang sama / emulator);
+          semua domain lain wajib https. Radio bawaan semuanya
+          https. domain-config Android tidak mendukung CIDR,
+          jadi http ke IP LAN 192.168.x.x/10.x.x.x tidak bisa
+          diizinkan generik: pakai 127.0.0.1, HTTPS reverse
+          proxy, atau VPN. Lihat res/xml/network_security_config.xml.
+        -->
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Service pemutaran audio_service (background + notifikasi) -->
+        <!-- Action WAJIB android.media.browse.MediaBrowserService:
+             tanpa ini MediaBrowserCompat gagal bind dan
+             AudioService.init melempar error saat startup. -->
+        <service
+            android:name="com.ryanheise.audioservice.AudioService"
+            android:foregroundServiceType="mediaPlayback"
+            android:exported="true"
+            tools:ignore="Instantiatable">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <!-- Tombol media dari headset / Bluetooth / notifikasi -->
+        <receiver
+            android:name="com.ryanheise.audioservice.MediaButtonReceiver"
+            android:exported="true"
+            tools:ignore="Instantiatable">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+
+    <!-- Query untuk membuka URL / intent dasar Android 11+ -->
+    <queries>
+        <!-- Pemutar resmi YouTube Music / YouTube, supaya hasil
+             pencarian dibuka di aplikasinya, bukan browser. -->
+        <package android:name="com.google.android.apps.youtube.music" />
+        <package android:name="com.google.android.youtube" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT" />
+            <data android:mimeType="text/plain" />
+        </intent>
+    </queries>
+</manifest>

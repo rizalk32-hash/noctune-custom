@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext (http) Noctune v20: TIDAK lagi global.
+
+  Hanya host lokal berikut yang boleh http:
+  - 127.0.0.1   (server Jellyfin/Navidrome di HP yang sama)
+  - localhost   (idem)
+  - 10.0.2.2    (host komputer dari emulator Android)
+
+  Semua domain lain wajib https (base-config false).
+
+  Radio bawaan (lib/data/stream_stations.dart) semuanya https,
+  jadi tidak ada domain radio yang perlu cleartext:
+  - stream.motherearthradio.de (Mother Earth x4)
+  - mediacp.jb-radio.net (JB Radio)
+  - stream.radioparadise.com (Radio Paradise x4)
+  - mscp3.live-streams.nl (Naim x3)
+
+  Batasan jujur: domain-config Android tidak mendukung rentang
+  IP / CIDR, jadi http ke IP LAN seperti 192.168.x.x atau
+  10.x.x.x TIDAK bisa diizinkan secara umum di sini. Untuk
+  server di perangkat lain pakai HTTPS (reverse proxy) atau
+  VPN (Tailscale/WireGuard), atau jalankan server di HP yang
+  sama lewat 127.0.0.1. Jangan membuka cleartext ke semua
+  domain hanya untuk mengakali ini.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+    </domain-config>
+</network-security-config>
