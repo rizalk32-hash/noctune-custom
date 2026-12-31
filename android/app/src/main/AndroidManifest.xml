@@ -93,6 +93,7 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <service android:name=".NoctuneKeepAliveService" android:enabled="true" android:exported="false" android:foregroundServiceType="mediaPlayback" />
     </application>
 
     <!-- Query untuk membuka URL / intent dasar Android 11+ -->

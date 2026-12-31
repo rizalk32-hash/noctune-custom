@@ -84,6 +84,8 @@ typedef EmbedWebViewFactory = WebViewController? Function(
 /// - Mulai embed -> pemutaran lokal/radio di-pause. Sebaliknya
 ///   pemutaran lokal dimulai -> embed dihentikan (di-wire di main
 ///   lewat PlayerController/MusicAudioHandler).
+const _bgKeepAliveChannel = MethodChannel('com.kunam.noctune/bg_keepalive');
+
 class YoutubeEmbedController extends ChangeNotifier
     with WidgetsBindingObserver {
   YoutubeEmbedController({
@@ -339,6 +341,7 @@ class YoutubeEmbedController extends ChangeNotifier
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _bgKeepAliveChannel.invokeMethod('stop').catchError((_) {});
       _appResumed = true;
       _pausedForBackground = false;
       if (_isPlaying) {
@@ -346,10 +349,20 @@ class YoutubeEmbedController extends ChangeNotifier
       }
       notifyListeners();
     } else if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+      if (_isPlaying) {
+        _bgKeepAliveChannel.invokeMethod('start').catchError((_) {});
+      }
       // Tetap lanjut putar di background (jangan di-pause)
       _appResumed = false;
       if (_isPlaying) {
-        Future.delayed(const Duration(milliseconds: 250), () {
+        for (final delay in) {
+          Future.delayed(Duration(milliseconds: delay), () {
+            if (_isPlaying && !_disposed) {
+              _runJs('if (window.noctunePlayer && noctunePlayer.playVideo) { noctunePlayer.playVideo(); }');
+            }
+          });
+        }
+        Future.delayed(const Duration(milliseconds: 1500), () {
           if (_isPlaying && !_disposed) {
             _runJs('if (window.noctunePlayer && noctunePlayer.playVideo) { noctunePlayer.playVideo(); }');
           }
