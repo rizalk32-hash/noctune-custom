@@ -19,6 +19,10 @@ class YoutubeEmbedMiniPlayer extends StatelessWidget {
     final embed = context.watch<YoutubeEmbedController>();
     final controller = context.watch<PlayerController>();
     if (!embed.hasSession || embed.mode == YoutubeEmbedMode.expanded) return const SizedBox.shrink();
+    final item = embed.currentItem;
+    final webViewController = embed.webViewController;
+    final entry = controller.currentEntry;
+
     if (true) {
       return Positioned(
         left: 10,
