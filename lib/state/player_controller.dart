@@ -538,7 +538,7 @@ class PlayerController extends ChangeNotifier {
         if (_embed != null && _embed!.showVideo) {
           _embed!.toggleVideo();
         }
-        ensureEmbedLoaded();
+        ensureEmbedLoaded(forceAudioFallback: true);
       } finally {
         yt.close();
       }
@@ -602,12 +602,12 @@ class PlayerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void ensureEmbedLoaded() {
+  void ensureEmbedLoaded({bool forceAudioFallback = false}) {
     final entry = currentEntry;
     if (entry == null || !entry.isYouTube) return;
     final embed = _embed;
     if (embed == null) return;
-    if (!embed.showVideo) {
+    if (!embed.showVideo && !forceAudioFallback) {
       embed.close();
       if (!isPlaying && !handler.player.playing) {
         unawaited(_activate(_queueIndex));
@@ -620,6 +620,10 @@ class PlayerController extends ChangeNotifier {
         unawaited(_activate(_queueIndex));
         return;
       }
+      unawaited(() async {
+        await handler.setExternalEntry(entry);
+        handler.updateExternalState(playing: true, position: Duration.zero);
+      }());
       embed.loadUnifiedItem(
         YouTubeEmbedItem(
           videoId: rv,
@@ -679,15 +683,14 @@ class PlayerController extends ChangeNotifier {
 
   Future<void> togglePlayPause() async {
     final entry = currentEntry;
-    if (entry?.isYouTube ?? false) {
-      final embed = _embed;
-      if (embed == null) return;
-      if (!embed.hasSession || embed.blockedMessage != null) {
-        ensureEmbedLoaded();
-      } else if (embed.isPlaying) {
+    if ((entry?.isYouTube ?? false) && (_embed?.hasSession ?? false)) {
+      final embed = _embed!;
+      if (embed.isPlaying) {
         embed.pause();
+        handler.updateExternalState(playing: false, position: embed.position);
       } else {
         embed.play();
+        handler.updateExternalState(playing: true, position: embed.position);
       }
       notifyListeners();
       return;
