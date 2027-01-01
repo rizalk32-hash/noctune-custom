@@ -18,7 +18,28 @@ class YoutubeEmbedMiniPlayer extends StatelessWidget {
     final spec = context.styleSpec;
     final embed = context.watch<YoutubeEmbedController>();
     final controller = context.watch<PlayerController>();
-    if (!embed.isMiniVisible) return const SizedBox.shrink();
+    if (!embed.hasSession) return const SizedBox.shrink();
+    if (!embed.showVideo || embed.isExpanded) {
+      final webViewController = embed.webViewController;
+      if (webViewController == null) return const SizedBox.shrink();
+      return Positioned(
+        left: 0,
+        bottom: 0,
+        child: IgnorePointer(
+          child: Opacity(
+            opacity: 0.01,
+            child: SizedBox(
+              width: 240,
+              height: 160,
+              child: WebViewWidget(
+                key: embed.webViewKey,
+                controller: webViewController,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final item = embed.currentItem;
     final webViewController = embed.webViewController;
     final entry = controller.currentEntry;

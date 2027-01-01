@@ -59,9 +59,9 @@ class MainActivity : AudioServiceActivity() {
     private fun startKeepAliveService() {
         val intent = Intent(this, NoctuneKeepAliveService::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(intent)
+            // startForegroundService(intent) handled by AudioService
         } else {
-            startService(intent)
+            // startService(intent) handled by AudioService
         }
     }
 

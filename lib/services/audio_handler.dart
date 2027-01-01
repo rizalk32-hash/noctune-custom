@@ -172,7 +172,7 @@ class MusicAudioHandler extends BaseAudioHandler
     _externalPosition = Duration.zero;
   }
 
-  final AudioPlayer _player = AudioPlayer();
+  final AudioPlayer _player = AudioPlayer(handleAudioFocus: false, handleInterruptions: false);
   List<QueueEntry> _entries = const <QueueEntry>[];
   ConcatenatingAudioSource? _source;
 
