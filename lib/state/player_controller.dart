@@ -534,9 +534,14 @@ class PlayerController extends ChangeNotifier {
             youtubeVideoId: vidId,
           );
           await handler.setQueueAndPlay([resolved], 0);
-        } finally {
-          yt.close();
+              } catch (e) {
+        if (_embed != null && _embed!.showVideo) {
+          _embed!.toggleVideo();
         }
+        ensureEmbedLoaded();
+      } finally {
+        yt.close();
+      }
       } else {
         _embed?.close();
         // Muat segmen non-YouTube berurutan mulai dari sini agar
@@ -564,19 +569,19 @@ class PlayerController extends ChangeNotifier {
     if (embed != null && embed.showVideo == showVideo) return;
 
     if (showVideo) {
-      final pos = handler?.player.position ?? position;
+      final pos = handler.player.position;
       if (embed != null && !embed.showVideo) {
         embed.toggleVideo();
       }
-      await handler?.pause();
+      await handler.pause();
       ensureEmbedLoaded();
       if (pos > Duration.zero) {
-        Future.delayed(const Duration(milliseconds: 900), () async {
+        Future.delayed(const Duration(milliseconds: 900), () {
           embed?.seekTo(pos);
           embed?.play();
         });
       } else {
-        Future.delayed(const Duration(milliseconds: 700), () async {
+        Future.delayed(const Duration(milliseconds: 700), () {
           embed?.play();
         });
       }
@@ -592,7 +597,7 @@ class PlayerController extends ChangeNotifier {
         await Future.delayed(const Duration(milliseconds: 300));
         await seek(pos);
       }
-      await handler?.play();
+      await handler.play();
     }
     notifyListeners();
   }
