@@ -51,10 +51,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
-      final embed = context.read<YouTubeEmbedController>();
-      if (embed.showVideo) {
-        context.read<PlayerController>().switchVideoMode(false);
-      }
+      context.read<PlayerController>().switchVideoMode(false);
     }
   }
 
