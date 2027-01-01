@@ -492,56 +492,35 @@ class PlayerController extends ChangeNotifier {
     _activating = true;
     try {
       if (entry.isYouTube) {
-        _embed?.close();
+        embed?.close();
         _segmentStart = _queueIndex;
         _segmentLength = 1;
-        final yt = YoutubeExplode();
-        try {
-          var vidId = entry.youtubeVideoId?.trim();
+        var vidId = entry.youtubeVideoId?.trim();
         if (vidId == null || vidId.isEmpty || vidId.toLowerCase() == 'null') {
-          final q = '${entry.title} ${entry.artist}'.trim();
-          final res = await yt.search.search(q);
-          if (res.isEmpty) throw Exception('Lagu tidak ditemukan: $q');
-          vidId = res.first.id.value;
-          _queue[_queueIndex] = QueueEntry(
-            id: entry.id,
-            title: entry.title,
-            artist: entry.artist,
-            album: entry.album,
-            uri: entry.uri,
-            sourceType: entry.sourceType,
-            qualityLabel: entry.qualityLabel,
-            duration: entry.duration,
-            artUri: entry.artUri ?? Uri.parse('https://ytimg.com' + vidId + '/hqdefault.jpg'),
-            youtubeVideoId: vidId,
-          );
-        }
-        final manifest = await yt.videos.streams.getManifest(
-          vidId,
-            ytClients: [YoutubeApiClient.ios, YoutubeApiClient.androidVr],
-          );
-          final audioInfo = manifest.audioOnly.withHighestBitrate();
-          final resolved = QueueEntry(
-            id: entry.id,
-            title: entry.title,
-            artist: entry.artist,
-            album: entry.album,
-            uri: audioInfo.url,
-            sourceType: SourceType.server,
-            qualityLabel: 'YT Audio',
-            duration: entry.duration,
-            artUri: entry.artUri ?? Uri.parse('https://https://ytimg.com'),
-            youtubeVideoId: vidId,
-          );
-          await handler.setQueueAndPlay([resolved], 0);
-              } catch (e) {
-        if (_embed != null && _embed!.showVideo) {
-          _embed!.toggleVideo();
+          final yt = YoutubeExplode();
+          try {
+            final query = '${entry.title} ${entry.artist}'.trim();
+            final results = await yt.search.search(query);
+            if (results.isEmpty) throw Exception('Lagu tidak ditemukan: $query');
+            vidId = results.first.id.value;
+            final updated = QueueEntry(
+              id: entry.id,
+              title: entry.title,
+              artist: entry.artist,
+              album: entry.album,
+              uri: entry.uri,
+              sourceType: entry.sourceType,
+              qualityLabel: entry.qualityLabel,
+              duration: results.first.duration ?? entry.duration,
+              artUri: entry.artUri ?? Uri.parse('https://ytimg.com' + vidId + '/hqdefault.jpg'),
+              youtubeVideoId: vidId,
+            );
+            _queue[_queueIndex] = updated;
+          } finally {
+            yt.close();
+          }
         }
         ensureEmbedLoaded(forceAudioFallback: true);
-      } finally {
-        yt.close();
-      }
       } else {
         _embed?.close();
         // Muat segmen non-YouTube berurutan mulai dari sini agar
@@ -565,48 +544,15 @@ class PlayerController extends ChangeNotifier {
   Future<void> switchVideoMode(bool showVideo) async {
     final entry = currentEntry;
     final embed = _embed;
-    if (entry == null || !entry.isYouTube) return;
-    if (embed != null && embed.showVideo == showVideo) return;
-
-    if (showVideo) {
-      final pos = handler.player.position;
-      if (embed != null && !embed.showVideo) {
-        embed.toggleVideo();
-      }
-      await handler.pause();
-      ensureEmbedLoaded();
-      if (pos > Duration.zero) {
-        Future.delayed(const Duration(milliseconds: 900), () {
-          embed?.seekTo(pos);
-          embed?.play();
-        });
-      } else {
-        Future.delayed(const Duration(milliseconds: 700), () {
-          embed?.play();
-        });
-      }
+    if (entry == null || !entry.isYouTube || embed == null) return;
+    if (embed.showVideo != showVideo) {
+      embed.toggleVideo();
+    }
+    if (!embed.hasSession) {
+      ensureEmbedLoaded(forceAudioFallback: true);
     } else {
-      final rawPos = embed?.position ?? Duration.zero;
-      final pos = rawPos > Duration.zero ? rawPos : position;
-      if (embed != null && embed.showVideo) {
-        embed.toggleVideo();
-      }
-      if (embed != null && embed.hasSession) {
-        embed.play();
-        unawaited(() async {
-          await handler.setExternalEntry(entry);
-          handler.updateExternalState(playing: true, position: pos);
-        }());
-      } else {
-        await _activate(_queueIndex);
-        if (pos > Duration.zero) {
-          await Future.delayed(const Duration(milliseconds: 300));
-          await seek(pos);
-        }
-        if (!(_embed?.hasSession ?? false)) {
-          await handler.play();
-        }
-      }
+      embed.play();
+      handler.updateExternalState(playing: true, position: embed.position);
     }
     notifyListeners();
   }

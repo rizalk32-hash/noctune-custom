@@ -1,3 +1,4 @@
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:flutter/services.dart';
 import 'dart:convert';
 
@@ -601,7 +602,7 @@ class YoutubeEmbedController extends ChangeNotifier
     if (factory != null) {
       return factory(videoId, handlePlayerMessage);
     }
-    return WebViewController()
+    final controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.black)
       ..addJavaScriptChannel(
@@ -612,6 +613,11 @@ class YoutubeEmbedController extends ChangeNotifier
         embedHtml(videoId),
         baseUrl: clientIdentityUrl,
       );
+    final platform = controller.platform;
+    if (platform is AndroidWebViewController) {
+      platform.setMediaPlaybackRequiresUserGesture(false);
+    }
+    return controller;
   }
 
   /// Halaman host IFrame Player API resmi. Autoplay hanya karena

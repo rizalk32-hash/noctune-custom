@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+import 'dart:io';
 import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
@@ -96,18 +98,279 @@ class MusicAudioHandler extends BaseAudioHandler
 
   /// Masuk mode eksternal (YouTube): pause just_audio, tampilkan
   /// [entry] di notifikasi/media session.
+  Future<Uri> _ensureSilentWavUri() async {
+    final file = File('${Directory.systemTemp.path}/noctune_silence.wav');
+    if (!await file.exists()) {
+      const sampleRate = 8000;
+      const numSamples = 8000;
+      const dataSize = numSamples * 2;
+      final header = ByteData(44);
+      void writeStr(int offset, String v) {
+        for (int i = 0; i < v.length; i++) {
+          header.setUint8(offset + i, v.codeUnitAt(i));
+        }
+      }
+      writeStr(0, 'RIFF');
+      header.setUint32(4, 36 + dataSize, Endian.little);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      header.setUint32(16, 16, Endian.little);
+      header.setUint16(20, 1, Endian.little);
+      header.setUint16(22, 1, Endian.little);
+      header.setUint32(24, sampleRate, Endian.little);
+      header.setUint32(28, sampleRate * 2, Endian.little);
+      header.setUint16(32, 2, Endian.little);
+      header.setUint16(34, 16, Endian.little);
+      writeStr(36, 'data');
+      header.setUint32(40, dataSize, Endian.little);
+      final bytes = BytesBuilder()
+        ..add(header.buffer.asUint8List())
+        ..add(Uint8List(dataSize));
+      await file.writeAsBytes(bytes.toBytes(), flush: true);
+    }
+    return file.uri;
+  }
+
+  Future<Uri> _ensureSilentWavUri() async {
+    final file = File('${Directory.systemTemp.path}/noctune_silence.wav');
+    if (!await file.exists()) {
+      const sampleRate = 8000;
+      const numSamples = 8000;
+      const dataSize = numSamples * 2;
+      final header = ByteData(44);
+      void writeStr(int offset, String v) {
+        for (int i = 0; i < v.length; i++) {
+          header.setUint8(offset + i, v.codeUnitAt(i));
+        }
+      }
+      writeStr(0, 'RIFF');
+      header.setUint32(4, 36 + dataSize, Endian.little);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      header.setUint32(16, 16, Endian.little);
+      header.setUint16(20, 1, Endian.little);
+      header.setUint16(22, 1, Endian.little);
+      header.setUint32(24, sampleRate, Endian.little);
+      header.setUint32(28, sampleRate * 2, Endian.little);
+      header.setUint16(32, 2, Endian.little);
+      header.setUint16(34, 16, Endian.little);
+      writeStr(36, 'data');
+      header.setUint32(40, dataSize, Endian.little);
+      final bytes = BytesBuilder()
+        ..add(header.buffer.asUint8List())
+        ..add(Uint8List(dataSize));
+      await file.writeAsBytes(bytes.toBytes(), flush: true);
+    }
+    return file.uri;
+  }
+
+  Future<Uri> _ensureSilentWavUri() async {
+    final file = File('${Directory.systemTemp.path}/noctune_silence.wav');
+    if (!await file.exists()) {
+      const sampleRate = 8000;
+      const numSamples = 8000;
+      const dataSize = numSamples * 2;
+      final header = ByteData(44);
+      void writeStr(int offset, String v) {
+        for (int i = 0; i < v.length; i++) {
+          header.setUint8(offset + i, v.codeUnitAt(i));
+        }
+      }
+      writeStr(0, 'RIFF');
+      header.setUint32(4, 36 + dataSize, Endian.little);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      header.setUint32(16, 16, Endian.little);
+      header.setUint16(20, 1, Endian.little);
+      header.setUint16(22, 1, Endian.little);
+      header.setUint32(24, sampleRate, Endian.little);
+      header.setUint32(28, sampleRate * 2, Endian.little);
+      header.setUint16(32, 2, Endian.little);
+      header.setUint16(34, 16, Endian.little);
+      writeStr(36, 'data');
+      header.setUint32(40, dataSize, Endian.little);
+      final bytes = BytesBuilder()
+        ..add(header.buffer.asUint8List())
+        ..add(Uint8List(dataSize));
+      await file.writeAsBytes(bytes.toBytes(), flush: true);
+    }
+    return file.uri;
+  }
+
+  Future<Uri> _ensureSilentWavUri() async {
+    final file = File('${Directory.systemTemp.path}/noctune_silence.wav');
+    if (!await file.exists()) {
+      const sampleRate = 8000;
+      const numSamples = 8000;
+      const dataSize = numSamples * 2;
+      final header = ByteData(44);
+      void writeStr(int offset, String v) {
+        for (int i = 0; i < v.length; i++) {
+          header.setUint8(offset + i, v.codeUnitAt(i));
+        }
+      }
+      writeStr(0, 'RIFF');
+      header.setUint32(4, 36 + dataSize, Endian.little);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      header.setUint32(16, 16, Endian.little);
+      header.setUint16(20, 1, Endian.little);
+      header.setUint16(22, 1, Endian.little);
+      header.setUint32(24, sampleRate, Endian.little);
+      header.setUint32(28, sampleRate * 2, Endian.little);
+      header.setUint16(32, 2, Endian.little);
+      header.setUint16(34, 16, Endian.little);
+      writeStr(36, 'data');
+      header.setUint32(40, dataSize, Endian.little);
+      final bytes = BytesBuilder()
+        ..add(header.buffer.asUint8List())
+        ..add(Uint8List(dataSize));
+      await file.writeAsBytes(bytes.toBytes(), flush: true);
+    }
+    return file.uri;
+  }
+
+  Future<Uri> _ensureSilentWavUri() async {
+    final file = File('${Directory.systemTemp.path}/noctune_silence.wav');
+    if (!await file.exists()) {
+      const sampleRate = 8000;
+      const numSamples = 8000;
+      const dataSize = numSamples * 2;
+      final header = ByteData(44);
+      void writeStr(int offset, String v) {
+        for (int i = 0; i < v.length; i++) {
+          header.setUint8(offset + i, v.codeUnitAt(i));
+        }
+      }
+      writeStr(0, 'RIFF');
+      header.setUint32(4, 36 + dataSize, Endian.little);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      header.setUint32(16, 16, Endian.little);
+      header.setUint16(20, 1, Endian.little);
+      header.setUint16(22, 1, Endian.little);
+      header.setUint32(24, sampleRate, Endian.little);
+      header.setUint32(28, sampleRate * 2, Endian.little);
+      header.setUint16(32, 2, Endian.little);
+      header.setUint16(34, 16, Endian.little);
+      writeStr(36, 'data');
+      header.setUint32(40, dataSize, Endian.little);
+      final bytes = BytesBuilder()
+        ..add(header.buffer.asUint8List())
+        ..add(Uint8List(dataSize));
+      await file.writeAsBytes(bytes.toBytes(), flush: true);
+    }
+    return file.uri;
+  }
+
+  Future<Uri> _ensureSilentWavUri() async {
+    final file = File('${Directory.systemTemp.path}/noctune_silence.wav');
+    if (!await file.exists()) {
+      const sampleRate = 8000;
+      const numSamples = 8000;
+      const dataSize = numSamples * 2;
+      final header = ByteData(44);
+      void writeStr(int offset, String v) {
+        for (int i = 0; i < v.length; i++) {
+          header.setUint8(offset + i, v.codeUnitAt(i));
+        }
+      }
+      writeStr(0, 'RIFF');
+      header.setUint32(4, 36 + dataSize, Endian.little);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      header.setUint32(16, 16, Endian.little);
+      header.setUint16(20, 1, Endian.little);
+      header.setUint16(22, 1, Endian.little);
+      header.setUint32(24, sampleRate, Endian.little);
+      header.setUint32(28, sampleRate * 2, Endian.little);
+      header.setUint16(32, 2, Endian.little);
+      header.setUint16(34, 16, Endian.little);
+      writeStr(36, 'data');
+      header.setUint32(40, dataSize, Endian.little);
+      final bytes = BytesBuilder()
+        ..add(header.buffer.asUint8List())
+        ..add(Uint8List(dataSize));
+      await file.writeAsBytes(bytes.toBytes(), flush: true);
+    }
+    return file.uri;
+  }
+
   Future<void> setExternalEntry(QueueEntry entry) async {
     _externalMode = true;
-    _externalPlaying = false;
+    _externalPlaying = true;
     _externalPosition = Duration.zero;
-    await _player.pause();
     mediaItem.add(entry.toMediaItem());
+    try {
+      final silentUri = await _ensureSilentWavUri();
+      await player.setVolume(0.0);
+      await player.setLoopMode(LoopMode.one);
+      await player.setAudioSource(AudioSource.uri(silentUri));
+      await player.play();
+    } catch (_) {}
     _broadcastState();
   }
 
-  void updateExternalState({
-    required bool playing,
-    required Duration position,
+  void updateExternalState({required bool playing, Duration? position}) {
+    if (!_externalMode) return;
+    _externalPlaying = playing;
+    if (position != null) _externalPosition = position;
+    if (playing && !player.playing) {
+      player.play();
+    } else if (!playing && player.playing) {
+      player.pause();
+    }
+    _broadcastState();
+  }) {
+    if (!_externalMode) return;
+    _externalPlaying = playing;
+    if (position != null) _externalPosition = position;
+    if (playing && !player.playing) {
+      player.play();
+    } else if (!playing && player.playing) {
+      player.pause();
+    }
+    _broadcastState();
+  }) {
+    if (!_externalMode) return;
+    _externalPlaying = playing;
+    if (position != null) _externalPosition = position;
+    if (playing && !player.playing) {
+      player.play();
+    } else if (!playing && player.playing) {
+      player.pause();
+    }
+    _broadcastState();
+  }) {
+    if (!_externalMode) return;
+    _externalPlaying = playing;
+    if (position != null) _externalPosition = position;
+    if (playing && !player.playing) {
+      player.play();
+    } else if (!playing && player.playing) {
+      player.pause();
+    }
+    _broadcastState();
+  }) {
+    if (!_externalMode) return;
+    _externalPlaying = playing;
+    if (position != null) _externalPosition = position;
+    if (playing && !player.playing) {
+      player.play();
+    } else if (!playing && player.playing) {
+      player.pause();
+    }
+    _broadcastState();
+  }) {
+    if (!_externalMode) return;
+    _externalPlaying = playing;
+    if (position != null) _externalPosition = position;
+    if (playing && !player.playing) {
+      player.play();
+    } else if (!playing && player.playing) {
+      player.pause();
+    }
+    _broadcastState();
   }) {
     if (!_externalMode) return;
     _externalPlaying = playing;
@@ -116,8 +379,13 @@ class MusicAudioHandler extends BaseAudioHandler
   }
 
   void clearExternalMode() {
+    if (_externalMode) {
+      player.setVolume(1.0);
+      player.setLoopMode(LoopMode.off);
+    }
     _externalMode = false;
     _externalPlaying = false;
+    _externalPosition = Duration.zero;
   }
 
   final AudioPlayer _player = AudioPlayer();
