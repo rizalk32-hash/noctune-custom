@@ -512,7 +512,7 @@ class PlayerController extends ChangeNotifier {
             qualityLabel: 'YT Audio',
             duration: entry.duration,
             artUri: entry.artUri ?? Uri.parse('https://https://ytimg.com{entry.youtubeVideoId}/hqdefault.jpg'),
-            youtubeVideoId: entry.youtubeVideoId,
+            youtubeVideoId: vidId,
           );
           await handler.setQueueAndPlay([resolved], 0);
         } finally {
@@ -573,9 +573,14 @@ class PlayerController extends ChangeNotifier {
       return;
     }
     if (!embed.hasSession || embed.blockedMessage != null) {
+      final rv = entry.youtubeVideoId?.trim();
+      if (rv == null || rv.isEmpty || rv.toLowerCase() == 'null') {
+        unawaited(_activate(_queueIndex));
+        return;
+      }
       embed.loadUnifiedItem(
         YouTubeEmbedItem(
-          videoId: entry.youtubeVideoId,
+          videoId: rv,
           title: entry.title,
           artist: entry.artist,
         ),
