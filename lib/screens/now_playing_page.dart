@@ -450,8 +450,8 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                 )
               else
                 StreamBuilder<_PositionData>(
-                  stream: (isYouTube && (player.embed?.showVideo ?? false))
-                      && (player.embed?.showVideo ?? false) ? Stream<_PositionData>.value(
+                  initialData: _PositionData(player.position, player.duration),
+        stream: (isYouTube && (player.embed?.hasSession ?? false)) ? Stream<_PositionData>.value(
                           _PositionData(player.position, player.duration),
                         )
                       : Rx.combineLatest2<Duration, Duration?,

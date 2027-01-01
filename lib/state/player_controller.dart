@@ -512,7 +512,7 @@ class PlayerController extends ChangeNotifier {
             sourceType: entry.sourceType,
             qualityLabel: entry.qualityLabel,
             duration: entry.duration,
-            artUri: entry.artUri ?? Uri.parse('https://ytimg.com'),
+            artUri: entry.artUri ?? Uri.parse('https://ytimg.com' + vidId + '/hqdefault.jpg'),
             youtubeVideoId: vidId,
           );
         }
@@ -591,13 +591,22 @@ class PlayerController extends ChangeNotifier {
       if (embed != null && embed.showVideo) {
         embed.toggleVideo();
       }
-      embed?.close();
-      await _activate(_queueIndex);
-      if (pos > Duration.zero) {
-        await Future.delayed(const Duration(milliseconds: 300));
-        await seek(pos);
+      if (embed != null && embed.hasSession) {
+        embed.play();
+        unawaited(() async {
+          await handler.setExternalEntry(entry);
+          handler.updateExternalState(playing: true, position: pos);
+        }());
+      } else {
+        await _activate(_queueIndex);
+        if (pos > Duration.zero) {
+          await Future.delayed(const Duration(milliseconds: 300));
+          await seek(pos);
+        }
+        if (!(_embed?.hasSession ?? false)) {
+          await handler.play();
+        }
       }
-      await handler.play();
     }
     notifyListeners();
   }
