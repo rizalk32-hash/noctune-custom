@@ -49,4 +49,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Noctune-Custom-APK
-          path: build/app/outputs/flutter-apk/*.apk
+          path: final-apk/*.apk
