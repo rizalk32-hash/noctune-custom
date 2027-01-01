@@ -147,10 +147,9 @@ class YoutubeEmbedMiniPlayer extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: SizedBox(
-          width: 200,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          height: 60,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SizedBox(
                 height: 40,
@@ -201,10 +200,17 @@ class YoutubeEmbedMiniPlayer extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(
-                width: 200,
-                height: 200,
-                child: Container(
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox(
+                      width: 200,
+                      height: 200,
+                      child: Container(
                   color: Colors.black,
                   child: embed.checking
                       ? const Center(child: CircularProgressIndicator())
@@ -220,6 +226,10 @@ class YoutubeEmbedMiniPlayer extends StatelessWidget {
                               key: embed.webViewKey,
                               controller: webViewController,
                             ),
+                ),
+              ),
+                    ),
+                  ),
                 ),
               ),
             ],

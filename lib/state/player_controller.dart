@@ -497,8 +497,27 @@ class PlayerController extends ChangeNotifier {
         _segmentLength = 1;
         final yt = YoutubeExplode();
         try {
-          final manifest = await yt.videos.streams.getManifest(
-            entry.youtubeVideoId,
+          var vidId = entry.youtubeVideoId?.trim();
+        if (vidId == null || vidId.isEmpty || vidId.toLowerCase() == 'null') {
+          final q = '${entry.title} ${entry.artist}'.trim();
+          final res = await yt.search.search(q);
+          if (res.isEmpty) throw Exception('Lagu tidak ditemukan: $q');
+          vidId = res.first.id.value;
+          _queue[_queueIndex] = QueueEntry(
+            id: entry.id,
+            title: entry.title,
+            artist: entry.artist,
+            album: entry.album,
+            uri: entry.uri,
+            sourceType: entry.sourceType,
+            qualityLabel: entry.qualityLabel,
+            duration: entry.duration,
+            artUri: entry.artUri,
+            youtubeVideoId: vidId,
+          );
+        }
+        final manifest = await yt.videos.streams.getManifest(
+          vidId,
             ytClients: [YoutubeApiClient.ios, YoutubeApiClient.androidVr],
           );
           final audioInfo = manifest.audioOnly.withHighestBitrate();
@@ -511,7 +530,7 @@ class PlayerController extends ChangeNotifier {
             sourceType: SourceType.server,
             qualityLabel: 'YT Audio',
             duration: entry.duration,
-            artUri: entry.artUri ?? Uri.parse('https://https://ytimg.com{entry.youtubeVideoId}/hqdefault.jpg'),
+            artUri: entry.artUri ?? Uri.parse('https://https://ytimg.com'),
             youtubeVideoId: vidId,
           );
           await handler.setQueueAndPlay([resolved], 0);
