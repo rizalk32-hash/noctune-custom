@@ -50,14 +50,7 @@ class _HomeShellState extends State<HomeShell> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        if (tab != 0) {
-          setState(() {
-            tab = 0;
-            _builtTabs.add(0);
-          });
-          return;
-        }
-        const MethodChannel("com.kunan.noctune/bg_keepalive").invokeMethod("minimize");
+        MethodChannel('com.kunan.noctune/bg_keepalive').invokeMethod('minimize');
       },
       child: Scaffold(
       body: SafeArea(
@@ -107,6 +100,7 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ],
       ),
+    ),
     );
   }
 }
