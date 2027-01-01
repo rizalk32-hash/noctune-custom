@@ -37,7 +37,11 @@ class MainActivity : AudioServiceActivity() {
                         startKeepAliveService()
                         result.success(true)
                     }
-                    "stop" -> {
+                    "minimize" -> {
+                    moveTaskToBack(true)
+                    result.success(true)
+                }
+                "stop" -> {
                         keepAliveActive = false
                         stopService(Intent(this, NoctuneKeepAliveService::class.java))
                         result.success(true)

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -46,7 +47,20 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (tab != 0) {
+          setState(() {
+            tab = 0;
+            _builtTabs.add(0);
+          });
+          return;
+        }
+        const MethodChannel('com.kunan.noctune/bg_keepalive').invokeMethod('minimize');
+      },
+      child: Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -94,7 +108,7 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ],
       ),
-    );
+    ),);
   }
 }
 
