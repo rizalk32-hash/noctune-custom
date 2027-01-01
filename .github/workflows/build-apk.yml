@@ -38,6 +38,10 @@ jobs:
           PY
       - name: Install dependencies
         run: flutter pub get
+      - name: Use persistent signing key
+        run: |
+          mkdir -p ~/.android
+          cp android/fixed-debug.keystore ~/.android/debug.keystore
       - name: Build APK release
         run: flutter build apk --release || true
       - name: Locate APK
