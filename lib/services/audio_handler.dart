@@ -156,7 +156,6 @@ class MusicAudioHandler extends BaseAudioHandler
       player.pause();
     }
     _broadcastState();
-  }) {
     if (!_externalMode) return;
     _externalPlaying = playing;
     _externalPosition = position;
