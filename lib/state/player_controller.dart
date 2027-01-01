@@ -512,7 +512,7 @@ class PlayerController extends ChangeNotifier {
             sourceType: entry.sourceType,
             qualityLabel: entry.qualityLabel,
             duration: entry.duration,
-            artUri: entry.artUri,
+            artUri: entry.artUri ?? Uri.parse('https://ytimg.com'),
             youtubeVideoId: vidId,
           );
         }
@@ -572,9 +572,10 @@ class PlayerController extends ChangeNotifier {
       embed?.close();
       await _activate(_queueIndex);
       if (pos > Duration.zero) {
-        await Future.delayed(const Duration(milliseconds: 300));
+        await Future.delayed(const Duration(milliseconds: 250));
         await seek(pos);
       }
+      await play();
     }
     notifyListeners();
   }

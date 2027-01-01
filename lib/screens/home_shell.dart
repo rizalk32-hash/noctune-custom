@@ -35,7 +35,29 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+      final embed = context.read<YouTubeEmbedController>();
+      if (embed.showVideo) {
+        context.read<PlayerController>().switchVideoMode(false);
+      }
+    }
+  }
+
   int _tab = 0;
 
   /// Tab dibangun malas (v24): sebelumnya IndexedStack membangun

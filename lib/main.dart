@@ -98,8 +98,8 @@ Future<void> _initAudioInBackground(MusicAudioHandler handler) async {
         androidNotificationChannelDescription:
             'Kontrol pemutaran musik dari notifikasi',
         androidNotificationIcon: 'drawable/ic_stat_noctune',
-        androidNotificationOngoing: false,
-        androidStopForegroundOnPause: false,
+        androidNotificationOngoing: true,
+        androidStopForegroundOnPause: true,
       ),
     ).timeout(const Duration(seconds: 10));
   } catch (e) {
