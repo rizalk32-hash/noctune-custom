@@ -33,16 +33,28 @@ class YoutubeEmbedMiniPlayer extends StatelessWidget {
           decoration: spec.decoration(palette),
           child: Row(
             children: [
-              // WebView tetap menempel 1x1 agar audio tidak reload/putus
+              // Pertahankan viewport minimum 200x200 secara transparan agar YouTube tidak auto-pause
               SizedBox(
                 width: 1,
                 height: 1,
-                child: webViewController != null
-                    ? WebViewWidget(
-                        key: embed.webViewKey,
-                        controller: webViewController,
-                      )
-                    : const SizedBox.shrink(),
+                child: OverflowBox(
+                  maxWidth: 200,
+                  maxHeight: 200,
+                  minWidth: 200,
+                  minHeight: 200,
+                  alignment: Alignment.bottomLeft,
+                  child: IgnorePointer(
+                    child: Opacity(
+                      opacity: 0.01,
+                      child: webViewController != null
+                          ? WebViewWidget(
+                              key: embed.webViewKey,
+                              controller: webViewController,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
               ),
               Expanded(
                 child: InkWell(
