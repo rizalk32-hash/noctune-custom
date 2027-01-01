@@ -237,9 +237,12 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                                       controller: webViewController,
                                     ),
                       ),
-                      if (!embed.showVideo)
-                        Positioned.fill(
-                          child: Container(
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          ignoring: embed.showVideo,
+                          child: Opacity(
+                            opacity: embed.showVideo ? 0.0 : 1.0,
+                            child: Container(
                             color: palette.background,
                             child: ArtworkImage(
                           localSongId: entry.localSongId,
@@ -252,6 +255,9 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                         ),
                           ),
                         ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 );
