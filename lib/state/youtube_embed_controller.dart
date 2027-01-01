@@ -295,14 +295,6 @@ class YoutubeEmbedController extends ChangeNotifier
   /// Kembali ke halaman besar dengan WebView yang sama, tanpa
   /// reload. Pemanggil bertanggung jawab membuka halamannya dalam
   /// frame yang sama agar GlobalKey berpindah parent, bukan ganda.
-  void minimize() {
-    if (!hasSession) return;
-    if (_mode != YoutubeEmbedMode.minimized) {
-      _mode = YoutubeEmbedMode.minimized;
-      notifyListeners();
-    }
-  }
-
   bool expand() {
     if (!hasSession) return false;
     if (_mode != YoutubeEmbedMode.expanded) {
