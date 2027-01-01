@@ -560,19 +560,36 @@ class PlayerController extends ChangeNotifier {
   Future<void> switchVideoMode(bool showVideo) async {
     final entry = currentEntry;
     final embed = _embed;
-    if (embed != null && embed.showVideo != showVideo) {
-      embed.toggleVideo();
-    }
     if (entry == null || !entry.isYouTube) return;
+    if (embed != null && embed.showVideo == showVideo) return;
+
     if (showVideo) {
-      await handler.stop();
+      final pos = handler?.player.position ?? position;
+      if (embed != null && !embed.showVideo) {
+        embed.toggleVideo();
+      }
+      await handler?.pause();
       ensureEmbedLoaded();
+      if (pos > Duration.zero) {
+        Future.delayed(const Duration(milliseconds: 900), () async {
+          await embed?.seekTo(pos);
+          await embed?.play();
+        });
+      } else {
+        Future.delayed(const Duration(milliseconds: 700), () async {
+          await embed?.play();
+        });
+      }
     } else {
-      final pos = embed?.position ?? Duration.zero;
+      final rawPos = embed?.position ?? Duration.zero;
+      final pos = rawPos > Duration.zero ? rawPos : position;
+      if (embed != null && embed.showVideo) {
+        embed.toggleVideo();
+      }
       embed?.close();
       await _activate(_queueIndex);
       if (pos > Duration.zero) {
-        await Future.delayed(const Duration(milliseconds: 250));
+        await Future.delayed(const Duration(milliseconds: 300));
         await seek(pos);
       }
       await handler?.play();
