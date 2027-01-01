@@ -575,7 +575,7 @@ class PlayerController extends ChangeNotifier {
         await Future.delayed(const Duration(milliseconds: 250));
         await seek(pos);
       }
-      await _handler?.play();
+      await handler?.play();
     }
     notifyListeners();
   }
