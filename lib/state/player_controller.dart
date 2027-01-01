@@ -572,12 +572,12 @@ class PlayerController extends ChangeNotifier {
       ensureEmbedLoaded();
       if (pos > Duration.zero) {
         Future.delayed(const Duration(milliseconds: 900), () async {
-          await embed?.seekTo(pos);
-          await embed?.play();
+          embed?.seekTo(pos);
+          embed?.play();
         });
       } else {
         Future.delayed(const Duration(milliseconds: 700), () async {
-          await embed?.play();
+          embed?.play();
         });
       }
     } else {
