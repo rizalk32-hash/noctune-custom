@@ -149,7 +149,7 @@ class MusicAudioHandler extends BaseAudioHandler
   void updateExternalState({required bool playing, Duration? position}) {
     if (!_externalMode) return;
     _externalPlaying = playing;
-    if (position != null) _externalPosition = position;
+    if (position != null) _externalPosition = position ?? _externalPosition;
     if (playing && !player.playing) {
       player.play();
     } else if (!playing && player.playing) {
@@ -158,7 +158,7 @@ class MusicAudioHandler extends BaseAudioHandler
     _broadcastState();
     if (!_externalMode) return;
     _externalPlaying = playing;
-    _externalPosition = position;
+    _externalPosition = position ?? _externalPosition;
     _broadcastState();
   }
 
