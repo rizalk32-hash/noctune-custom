@@ -442,7 +442,7 @@ class _MusicPlayerAppState extends State<MusicPlayerApp> {
                         ),
                       ),
                     ),
-                  const Expanded(child: HomeShell()),
+                  Expanded(child: HomeShell()),
                 ],
               ),
             ),
