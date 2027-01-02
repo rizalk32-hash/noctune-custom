@@ -224,7 +224,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                                     ),
                                   ),
                                 )
-                              : webViewController == null
+                              : (webViewController == null || embed.mode != YoutubeEmbedMode.expanded)
                                   ? Center(
                                       child: Icon(
                                         Icons.play_circle_outline,
