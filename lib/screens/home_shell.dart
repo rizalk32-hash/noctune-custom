@@ -441,7 +441,7 @@ class _HomeTabState extends State<_HomeTab> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Ketuk kategori mood di atas atau buka tab Cari untuk menemukan ribuan lagu Hi-Res FLAC dari Monochrome.',
+                        server.error ?? 'Ketuk kategori mood di atas atau buka tab Cari untuk menemukan ribuan lagu Hi-Res FLAC dari Monochrome.',
                         style: TextStyle(color: palette.textSecondary, height: 1.5),
                       ),
                       const SizedBox(height: 12),
