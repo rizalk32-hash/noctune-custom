@@ -15,10 +15,10 @@ class MonochromeService implements MusicServerService {
   })  : baseUrl = normalizeServerUrl(baseUrl),
         _client = client ?? IOClient(HttpClient()..badCertificateCallback = (_, __, ___) => true);
 
-  static const String defaultServerUrl = 'https://apiv2.monochrome.st';
+  static const String defaultServerUrl = 'https://qqdl.site';
 
   static const List<String> _fallbackInstances = <String>[
-    'https://apiv2.monochrome.st',
+    'https://qqdl.site',
     'https://wolf.qqdl.site',
     'https://maus.qqdl.site',
     'https://vogel.qqdl.site',
