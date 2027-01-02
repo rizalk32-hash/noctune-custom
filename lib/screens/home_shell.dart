@@ -267,6 +267,7 @@ class _HomeTabState extends State<_HomeTab> {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final player = context.watch<PlayerController>();
+    final server = context.watch<ServerController>();
     final settings = context.watch<SettingsController>();
     final strings = context.strings;
 
