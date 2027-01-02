@@ -395,18 +395,107 @@ class _HomeTabState extends State<_HomeTab> {
                   style: TextStyle(color: palette.textSecondary),
                 ),
               ),
-            if (settings.showGrid) const _AlbumGrid(),
-            if (settings.showContinue) const _ContinueSection(),
-            if (settings.showRecommendations) ...[
-              SectionTitle(title: strings.t('recommendations')),
-              ...player.recommendations.map(
-                (song) => SongTile(
-                  song: song,
-                  isCurrent: player.currentLocalSong?.id == song.id,
-                  onTap: () =>
-                      _playAndOpen(context, song, player.recommendations),
+            if (settings.isLocalMode) ...[
+              if (settings.showGrid) const _AlbumGrid(),
+              if (settings.showContinue) const _ContinueSection(),
+              if (settings.showRecommendations) ...[
+                SectionTitle(title: strings.t('recommendations')),
+                ...player.recommendations.map(
+                  (song) => SongTile(
+                    song: song,
+                    isCurrent: player.currentLocalSong?.id == song.id,
+                    onTap: () =>
+                        _playAndOpen(context, song, player.recommendations),
+                  ),
+                ),
+              ],
+            ] else ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: ['Indo Hits', 'Feel good', 'Relax', 'Energize', 'Rock', 'Jazz'].map((mood) {
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ActionChip(
+                          label: Text(mood),
+                          onPressed: () => server.search(mood),
+                        ),
+                      );
+                    }).toList(),
+                  ),
                 ),
               ),
+              const SectionTitle(title: 'Monochrome Hi-Res'),
+              if (server.searching)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (server.results.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Ketuk kategori mood di atas atau buka tab Cari untuk menemukan ribuan lagu Hi-Res FLAC dari Monochrome.',
+                        style: TextStyle(color: palette.textSecondary, height: 1.5),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: () => server.search('Indo Hits'),
+                        icon: const Icon(Icons.explore),
+                        label: const Text('Muat Lagu Populer'),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                ...List<Widget>.generate(server.results.length, (index) {
+                  final song = server.results[index];
+                  final isCurrent = player.currentEntry?.id == 'server:${song.id}';
+                  return ListTile(
+                    leading: ArtworkImage(artUri: server.coverUriFor(song), size: 52),
+                    title: Text(
+                      song.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: isCurrent ? palette.accent : palette.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${song.artist} • ${song.album}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: palette.textSecondary),
+                        ),
+                        const SizedBox(height: 4),
+                        Wrap(
+                          spacing: 6,
+                          children: [
+                            QualityBadge(label: song.sourceName ?? 'Monochrome'),
+                            QualityBadge(label: song.qualityLabel),
+                          ],
+                        ),
+                      ],
+                    ),
+                    trailing: isCurrent ? Icon(Icons.graphic_eq, color: palette.accent) : null,
+                    onTap: () async {
+                      await player.playEntries(server.queueFromResults(), index);
+                      if (!context.mounted) return;
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const NowPlayingPage()),
+                      );
+                    },
+                  );
+                }),
             ],
             // Mode Lokal: daftar semua lagu di HP (folder Music
             // lewat MediaStore / folder pilihan SAF), metadata
@@ -1366,7 +1455,7 @@ class _SearchTabState extends State<_SearchTab> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                 child: Text(
-                  'Tidak ada lagu yang cocok di Jellyfin.',
+                  'Tidak ada lagu yang cocok di Monochrome.',
                   style: TextStyle(color: palette.textSecondary),
                 ),
               ),
@@ -1401,7 +1490,7 @@ class _SearchTabState extends State<_SearchTab> {
                       spacing: 6,
                       runSpacing: 4,
                       children: [
-                        const QualityBadge(label: 'Jellyfin'),
+                        QualityBadge(label: song.sourceName ?? 'Monochrome'),
                         QualityBadge(label: song.qualityLabel),
                       ],
                     ),
