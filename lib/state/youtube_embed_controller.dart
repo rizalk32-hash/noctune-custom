@@ -295,8 +295,19 @@ class YoutubeEmbedController extends ChangeNotifier
       close();
       return false;
     }
+    final wasPlaying = _isPlaying;
     _mode = YoutubeEmbedMode.minimized;
     notifyListeners();
+    if (wasPlaying) {
+      _bgKeepAliveChannel.invokeMethod('start').catchError((_) {});
+      for (final ms in <int>[120, 350, 700]) {
+        Future.delayed(Duration(milliseconds: ms), () {
+          if (!_disposed && _isPlaying) {
+            _runJs('window.__keepPlaying = true; if (window.noctunePlayer && noctunePlayer.playVideo) { noctunePlayer.playVideo(); }');
+          }
+        });
+      }
+    }
     return true;
   }
 
@@ -433,6 +444,7 @@ class YoutubeEmbedController extends ChangeNotifier
       _pausedForBackground = false;
       notifyListeners();
     } else if (text == 'paused') {
+      if (_pausedForBackground) return;
       _isPlaying = false;
       notifyListeners();
     } else if (text.startsWith('error:')) {

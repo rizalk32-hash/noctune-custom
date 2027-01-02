@@ -71,7 +71,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        MethodChannel('com.kunan.noctune/bg_keepalive').invokeMethod("minimize").catchError((_) {});
+        MethodChannel('com.kunam.noctune/bg_keepalive').invokeMethod("minimize").catchError((_) {});
       },
       child: Scaffold(
       body: SafeArea(
