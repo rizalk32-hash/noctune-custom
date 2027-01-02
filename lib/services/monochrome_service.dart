@@ -109,6 +109,8 @@ class MonochromeService implements MusicServerService {
           uri,
           headers: const <String, String>{
             'Accept': 'application/json',
+        'Origin': 'https://monochrome.st',
+        'Referer': 'https://monochrome.st',
             'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36',
           },
         ).timeout(const Duration(seconds: 8));
