@@ -14,7 +14,20 @@ class MonochromeService implements MusicServerService {
   })  : baseUrl = normalizeServerUrl(baseUrl),
         _client = client ?? http.Client();
 
-  static const String defaultServerUrl = 'https://monochrome.tf';
+  static const String defaultServerUrl = 'https://samidy.com';
+
+  static const List<String> _fallbackInstances = <String>[
+    'https://samidy.com',
+    'https://monochrome.tf',
+    'https://squid.wtf',
+    'https://401658.xyz',
+    'https://geeked.wtf',
+  ];
+
+  static const List<String> _uptimeTrackers = <String>[
+    'https://workers.dev',
+    'https://workers.dev',
+  ];
 
   @override
   ServerType get type => ServerType.monochrome;
@@ -24,9 +37,56 @@ class MonochromeService implements MusicServerService {
 
   final http.Client _client;
   final Map<String, Uri> _resolvedStreamCache = <String, Uri>{};
+  List<String>? _dynamicInstances;
 
-  Uri _buildUri(String path, [Map<String, String>? query]) {
-    final base = Uri.parse(baseUrl);
+  Future<List<String>> _candidateBases() async {
+    final ordered = <String>[];
+    void addUnique(String raw) {
+      final norm = normalizeServerUrl(raw);
+      if (norm.startsWith('http') && !ordered.contains(norm)) {
+        ordered.add(norm);
+      }
+    }
+
+    addUnique(baseUrl);
+    if (_dynamicInstances == null) {
+      _dynamicInstances = <String>[];
+      for (final tracker in _uptimeTrackers) {
+        try {
+          final res = await _client
+              .get(Uri.parse(tracker))
+              .timeout(const Duration(seconds: 4));
+          if (res.statusCode == 200) {
+            final decoded = jsonDecode(res.body);
+            final list = decoded is List
+                ? decoded
+                : (decoded is Map ? (decoded['instances'] ?? decoded['urls'] ?? []) : []);
+            if (list is List) {
+              for (final item in list) {
+                final url = item is String
+                    ? item
+                    : (item is Map ? (item['url'] ?? item['api'] ?? '').toString() : '');
+                if (url.startsWith('http')) {
+                  _dynamicInstances!.add(url);
+                }
+              }
+            }
+            if (_dynamicInstances!.isNotEmpty) break;
+          }
+        } catch (_) {}
+      }
+    }
+    for (final u in _dynamicInstances!) {
+      addUnique(u);
+    }
+    for (final u in _fallbackInstances) {
+      addUnique(u);
+    }
+    return ordered;
+  }
+
+  Uri _buildUriForBase(String root, String path, [Map<String, String>? query]) {
+    final base = Uri.parse(root);
     final basePath = base.path.endsWith('/')
         ? base.path.substring(0, base.path.length - 1)
         : base.path;
@@ -37,39 +97,45 @@ class MonochromeService implements MusicServerService {
     );
   }
 
-  Future<dynamic> _getJson(Uri uri) async {
-    http.Response response;
-    try {
-      response = await _client.get(
-        uri,
-        headers: const <String, String>{
-          'Accept': 'application/json',
-          'User-Agent': 'NoctuneMusicPlayer/1.0',
-        },
-      ).timeout(const Duration(seconds: 15));
-    } on TimeoutException {
-      throw const ServerException('Server Monochrome timeout (lebih dari 15 detik).');
-    } on SocketException catch (e) {
-      throw ServerException('Server Monochrome tidak terjangkau: ${e.message}');
-    } on http.ClientException catch (e) {
-      throw ServerException('Gagal menghubungi server Monochrome: ${e.message}');
+  Future<dynamic> _getJson(String path, [Map<String, String>? query]) async {
+    final bases = await _candidateBases();
+    ServerException? lastError;
+
+    for (final root in bases) {
+      final uri = _buildUriForBase(root, path, query);
+      try {
+        final response = await _client.get(
+          uri,
+          headers: const <String, String>{
+            'Accept': 'application/json',
+            'User-Agent': 'NoctuneMusicPlayer/1.0',
+          },
+        ).timeout(const Duration(seconds: 8));
+
+        if (response.statusCode == 200) {
+          try {
+            return jsonDecode(response.body);
+          } on FormatException {
+            lastError = const ServerException('Balasan server bukan JSON valid.');
+            continue;
+          }
+        }
+        lastError = ServerException('Server Monochrome HTTP ${response.statusCode}.');
+      } on TimeoutException {
+        lastError = const ServerException('Server Monochrome timeout.');
+      } on SocketException catch (e) {
+        lastError = ServerException('Server tidak terjangkau: ${e.message}');
+      } on http.ClientException catch (e) {
+        lastError = ServerException('Gagal menghubungi server: ${e.message}');
+      }
     }
 
-    if (response.statusCode != 200) {
-      throw ServerException('Server Monochrome HTTP ${response.statusCode}.');
-    }
-
-    try {
-      return jsonDecode(response.body);
-    } on FormatException {
-      throw const ServerException('Balasan server Monochrome bukan JSON valid.');
-    }
+    throw lastError ?? const ServerException('Semua instance Monochrome sedang sibuk (HTTP 429).');
   }
 
   @override
   Future<void> ping() async {
-    final uri = _buildUri('/search/', const <String, String>{'s': 'test'});
-    final body = await _getJson(uri);
+    final body = await _getJson('/search/', const <String, String>{'s': 'test'});
     if (body == null) {
       throw const ServerException('Balasan server Monochrome kosong.');
     }
@@ -171,13 +237,9 @@ class MonochromeService implements MusicServerService {
   Future<List<ServerSong>> searchSongs(String query) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return const <ServerSong>[];
-    final uri = _buildUri('/search/', <String, String>{'s': trimmed});
-    final body = await _getJson(uri);
+    final body = await _getJson('/search/', <String, String>{'s': trimmed});
     final items = _extractItems(body);
-    return items
-        .map(_parseSong)
-        .whereType<ServerSong>()
-        .toList();
+    return items.map(_parseSong).whereType<ServerSong>().toList();
   }
 
   Uri? _extractStreamUriFromPayload(dynamic payload) {
@@ -235,19 +297,16 @@ class MonochromeService implements MusicServerService {
 
     for (final quality in const ['LOSSLESS', 'HIGH']) {
       try {
-        final uri = _buildUri('/track/', <String, String>{
+        final body = await _getJson('/track/', <String, String>{
           'id': trackId,
           'quality': quality,
         });
-        final body = await _getJson(uri);
         final resolved = _extractStreamUriFromPayload(body);
         if (resolved != null) {
           _resolvedStreamCache[trackId] = resolved;
           return resolved;
         }
-      } catch (_) {
-        // Coba quality berikutnya
-      }
+      } catch (_) {}
     }
     throw ServerException('URL audio Monochrome tidak ditemukan untuk track $trackId.');
   }
@@ -255,7 +314,7 @@ class MonochromeService implements MusicServerService {
   @override
   Uri streamUri(ServerSong song) {
     return _resolvedStreamCache[song.id] ??
-        _buildUri('/track/', <String, String>{
+        _buildUriForBase(baseUrl, '/track/', <String, String>{
           'id': song.id,
           'quality': 'LOSSLESS',
         });
