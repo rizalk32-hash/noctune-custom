@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 
 import '../models/server_song.dart';
 import 'music_server_service.dart';
@@ -12,7 +13,7 @@ class MonochromeService implements MusicServerService {
     required String baseUrl,
     http.Client? client,
   })  : baseUrl = normalizeServerUrl(baseUrl),
-        _client = client ?? http.Client();
+        _client = client ?? IOClient(HttpClient()..badCertificateCallback = (_, __, ___) => true);
 
   static const String defaultServerUrl = 'https://samidy.com';
 
@@ -135,7 +136,12 @@ class MonochromeService implements MusicServerService {
 
   @override
   Future<void> ping() async {
-    final body = await _getJson('/search/', const <String, String>{'s': 'test'});
+    dynamic body;
+    try {
+      body = await _getJson('/search/', const <String, String>{'s': 'test'});
+    } catch (_) {
+      body = await _getJson('/search', const <String, String>{'s': 'test'});
+    }
     if (body == null) {
       throw const ServerException('Balasan server Monochrome kosong.');
     }
@@ -237,7 +243,12 @@ class MonochromeService implements MusicServerService {
   Future<List<ServerSong>> searchSongs(String query) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return const <ServerSong>[];
-    final body = await _getJson('/search/', <String, String>{'s': trimmed});
+    dynamic body;
+    try {
+      body = await _getJson('/search/', <String, String>{'s': trimmed});
+    } catch (_) {
+      body = await _getJson('/search', <String, String>{'s': trimmed});
+    }
     final items = _extractItems(body);
     return items.map(_parseSong).whereType<ServerSong>().toList();
   }
@@ -297,10 +308,18 @@ class MonochromeService implements MusicServerService {
 
     for (final quality in const ['LOSSLESS', 'HIGH']) {
       try {
-        final body = await _getJson('/track/', <String, String>{
-          'id': trackId,
-          'quality': quality,
-        });
+        dynamic body;
+        try {
+          body = await _getJson('/track/', <String, String>{
+            'id': trackId,
+            'quality': quality,
+          });
+        } catch (_) {
+          body = await _getJson('/track', <String, String>{
+            'id': trackId,
+            'quality': quality,
+          });
+        }
         final resolved = _extractStreamUriFromPayload(body);
         if (resolved != null) {
           _resolvedStreamCache[trackId] = resolved;

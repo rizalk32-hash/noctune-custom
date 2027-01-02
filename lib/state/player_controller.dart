@@ -499,14 +499,19 @@ class PlayerController extends ChangeNotifier {
         embed?.close();
         _segmentStart = _queueIndex;
         _segmentLength = 1;
-        final query = '${entry.title} ${entry.artist}'.trim();
-        final matches = await mono.searchSongs(query);
-        if (matches.isEmpty) throw Exception('Lagu tidak ditemukan di Monochrome: $query');
-        final song = matches.first;
-        final playableUri = await mono.resolvePlayableUri(song.id);
-        final updated = QueueEntry(id: entry.id, title: song.title, artist: song.artist, album: song.album, uri: playableUri, sourceType: SourceType.server, qualityLabel: "${song.codec ?? "FLAC"} · Monochrome", duration: song.duration ?? entry.duration, artUri: entry.artUri ?? mono.coverUri(song));
-        _queue[_queueIndex] = updated;
-        await handler.setQueueAndPlay([updated], 0);
+        try {
+          final query = '${entry.title} ${entry.artist}'.trim();
+          final matches = await mono.searchSongs(query);
+          if (matches.isEmpty) throw Exception('Lagu tidak ditemukan di Monochrome: $query');
+          final song = matches.first;
+          final playableUri = await mono.resolvePlayableUri(song.id);
+          final updated = QueueEntry(id: entry.id, title: song.title, artist: song.artist, album: song.album, uri: playableUri, sourceType: SourceType.server, qualityLabel: "${song.codec ?? "FLAC"} · Monochrome", duration: song.duration ?? entry.duration, artUri: entry.artUri ?? mono.coverUri(song));
+          _queue[_queueIndex] = updated;
+          await handler.setQueueAndPlay([updated], 0);
+        } catch (e) {
+          _error = e.toString().replaceFirst('Exception: ', '');
+          notifyListeners();
+        }
       } else if (entry.isYouTube) {
         embed?.close();
         _segmentStart = _queueIndex;
