@@ -142,7 +142,7 @@ class MonochromeService implements MusicServerService {
     } catch (_) {
       body = await _getJson('/search', const <String, String>{'s': 'test'});
     }
-    if (body == null) {
+    if (body == null || _extractItems(body).isEmpty) {
       throw const ServerException('Balasan server Monochrome kosong.');
     }
   }
