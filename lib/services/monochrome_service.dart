@@ -15,19 +15,19 @@ class MonochromeService implements MusicServerService {
   })  : baseUrl = normalizeServerUrl(baseUrl),
         _client = client ?? IOClient(HttpClient()..badCertificateCallback = (_, __, ___) => true);
 
-  static const String defaultServerUrl = 'https://samidy.com';
+  static const String defaultServerUrl = 'https://monochrome-api.samidy.com';
 
   static const List<String> _fallbackInstances = <String>[
-    'https://samidy.com',
-    'https://monochrome.tf',
-    'https://squid.wtf',
-    'https://401658.xyz',
-    'https://geeked.wtf',
+    'https://monochrome-api.samidy.com',
+    'https://api.monochrome.tf',
+    'https://triton.squid.wtf',
+    'https://hifi.geeked.wtf',
+    'https://tidal.kinoplus.online',
   ];
 
   static const List<String> _uptimeTrackers = <String>[
-    'https://workers.dev',
-    'https://workers.dev',
+    'https://tidal-uptime.props-76styles.workers.dev',
+    'https://tidal-uptime.props-76styles.workers.dev',
   ];
 
   @override
