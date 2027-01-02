@@ -216,7 +216,7 @@ class _MusicPlayerAppState extends State<MusicPlayerApp> {
       }
     });
     _settings = SettingsController();
-    _player = PlayerController(handler: widget.handler);
+    _player = PlayerController(handler: widget.handler)..server = _server;
     _audioFx = AudioFxController(handler: widget.handler);
     // Player embed YouTube tingkat aplikasi: WebView + antreannya
     // hidup di sini agar bisa mengecil jadi mini melayang 200x200

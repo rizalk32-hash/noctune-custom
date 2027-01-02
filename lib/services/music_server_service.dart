@@ -7,6 +7,7 @@ extension ServerTypeLabel on ServerType {
   String get label => switch (this) {
         ServerType.subsonic => 'Subsonic (Navidrome)',
         ServerType.jellyfin => 'Jellyfin',
+        ServerType.monochrome => 'Monochrome (Hi-Fi)',
       };
 }
 

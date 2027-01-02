@@ -1,3 +1,4 @@
+import 'server_controller.dart';
 import '../services/monochrome_service.dart';
 import 'youtube_embed_controller.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
@@ -25,6 +26,7 @@ import 'youtube_embed_controller.dart';
 
 /// State utama pemutar: lagu lokal, favorit, settings, antrean saat ini.
 class PlayerController extends ChangeNotifier {
+  ServerController? server;
   PlayerController({
     required this.handler,
     SongRepository? repository,
@@ -502,7 +504,7 @@ class PlayerController extends ChangeNotifier {
         if (matches.isEmpty) throw Exception('Lagu tidak ditemukan di Monochrome: $query');
         final song = matches.first;
         final playableUri = await mono.resolvePlayableUri(song.id);
-        final updated = QueueEntry(id: entry.id, title: song.title, artist: song.artist, album: song.album, uri: playableUri, sourceType: AudioSourceType.server, qualityLabel: song.qualityBadge, duration: song.duration ?? entry.duration, artUri: entry.artUri ?? mono.coverUri(song));
+        final updated = QueueEntry(id: entry.id, title: song.title, artist: song.artist, album: song.album, uri: playableUri, sourceType: SourceType.server, qualityLabel: song.qualityBadge, duration: song.duration ?? entry.duration, artUri: entry.artUri ?? mono.coverUri(song));
         _queue[_queueIndex] = updated;
         await handler.setQueueAndPlay([updated], 0);
       } else if (entry.isYouTube) {

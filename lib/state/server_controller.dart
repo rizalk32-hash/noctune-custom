@@ -166,10 +166,10 @@ class ServerController extends ChangeNotifier {
         final mono = MonochromeService(baseUrl: baseUrl);
         await mono.ping();
         service = mono;
-        await secure.delete(key: _kSubsonicPassword);
-        await secure.delete(key: _kJellyfinPassword);
-        await secure.delete(key: _kJellyfinToken);
-        await secure.delete(key: _kJellyfinUserId);
+        await _secure.delete(key: _kSubsonicPassword);
+        await _secure.delete(key: _kJellyfinPassword);
+        await _secure.delete(key: _kJellyfinToken);
+        await _secure.delete(key: _kJellyfinUserId);
       } else if (type == ServerType.subsonic) {
         final subsonic = SubsonicService(
           baseUrl: baseUrl,
