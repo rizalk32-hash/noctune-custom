@@ -1620,6 +1620,16 @@ class _JellyfinSettingsSectionState extends State<_JellyfinSettingsSection> {
               style: TextStyle(color: palette.accent, height: 1.45),
             ),
           ],
+          if (server.status.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              server.status,
+              style: TextStyle(
+                color: connected ? palette.accent : palette.textSecondary,
+                fontSize: 12.5,
+              ),
+            ),
+          ],
           if (connected) ...[
             const SizedBox(height: 12),
             OutlinedButton.icon(

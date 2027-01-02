@@ -500,7 +500,7 @@ class ServerController extends ChangeNotifier {
   /// Keluar dari Jellyfin + hapus kredensial tersimpan
   /// (password/token/UserId secure storage dan URL/username).
   Future<void> disconnectJellyfin() => disconnect();
-  Future<bool> testMonochrome(String url) => connect(type: ServerType.monochrome, url: url, username: 'monochrome', password: '');
-  Future<bool> saveMonochrome(String url) => connect(type: ServerType.monochrome, url: url, username: 'monochrome', password: '');
+  Future<bool> testMonochrome(String url) => connect(type: ServerType.monochrome, url: url, username: 'monochrome', password: 'monochrome');
+  Future<bool> saveMonochrome(String url) => connect(type: ServerType.monochrome, url: url, username: 'monochrome', password: 'monochrome');
   Future<void> disconnectMonochrome() => disconnect();
 }
