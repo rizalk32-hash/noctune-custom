@@ -1,3 +1,4 @@
+import '../services/monochrome_service.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -359,6 +360,8 @@ class SettingsPage extends StatelessWidget {
                 const Divider(),
                 section('JELLYFIN'),
                 const _JellyfinSettingsSection(),
+          const SizedBox(height: 16),
+          const _MonochromeSettingsSection(),
                 const Divider(),
                 section(tr('section_services')),
                 navTile(
@@ -1655,6 +1658,49 @@ class _JellyfinSettingsSectionState extends State<_JellyfinSettingsSection> {
             style: TextStyle(
                 color: palette.textSecondary, fontSize: 12, height: 1.45),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MonochromeSettingsSection extends StatefulWidget {
+  const _MonochromeSettingsSection();
+  @override
+  State<_MonochromeSettingsSection> createState() => _MonochromeSettingsSectionState();
+}
+class _MonochromeSettingsSectionState extends State<_MonochromeSettingsSection> {
+  final TextEditingController _urlController = TextEditingController();
+  bool _initialized = false;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) { _urlController.text = context.read<ServerController>().monochromeUrl; _initialized = true; }
+  }
+  @override
+  void dispose() { _urlController.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final server = context.watch<ServerController>();
+    final connected = server.monochromeConnected;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Server Monochrome (Hi-Fi)', style: TextStyle(color: palette.textPrimary, fontWeight: FontWeight.w700, fontSize: 15)),
+          const SizedBox(height: 4),
+          Text(connected ? 'Terhubung ke ${server.savedUrl} (Monochrome).' : 'Masukkan URL instance Monochrome / Hi-Fi API untuk memutar lagu tanpa WebView.', style: TextStyle(color: palette.textSecondary, height: 1.45)),
+          const SizedBox(height: 12),
+          TextField(controller: _urlController, keyboardType: TextInputType.url, autocorrect: false, decoration: const InputDecoration(labelText: 'URL Server Monochrome', hintText: MonochromeService.defaultServerUrl, prefixIcon: Icon(Icons.graphic_eq))),
+          const SizedBox(height: 14),
+          Row(children: [
+            Expanded(child: OutlinedButton(onPressed: server.busy ? null : () => server.testMonochrome(_urlController.text), child: const Text('Tes Koneksi'))),
+            const SizedBox(width: 10),
+            Expanded(child: FilledButton(style: FilledButton.styleFrom(backgroundColor: palette.accent, foregroundColor: palette.onAccent), onPressed: server.busy ? null : () async { await server.saveMonochrome(_urlController.text); }, child: server.busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Simpan'))),
+          ]),
+          if (connected) ...[const SizedBox(height: 8), TextButton.icon(onPressed: server.busy ? null : server.disconnectMonochrome, icon: const Icon(Icons.link_off, size: 18), label: const Text('Putuskan Monochrome'))],
         ],
       ),
     );

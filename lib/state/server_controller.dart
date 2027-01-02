@@ -1,3 +1,4 @@
+import '../services/monochrome_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -55,6 +56,9 @@ class ServerController extends ChangeNotifier {
   /// Terhubung ke Jellyfin (untuk bagian Jellyfin di
   /// Pengaturan dan hasil Jellyfin di tab Cari).
   bool get jellyfinConnected => _service?.type == ServerType.jellyfin;
+  bool get monochromeConnected => _service?.type == ServerType.monochrome;
+  MonochromeService? get monochromeService => _service is MonochromeService ? _service as MonochromeService : null;
+  String get monochromeUrl => _savedType == ServerType.monochrome && _savedUrl.isNotEmpty ? _savedUrl : MonochromeService.defaultServerUrl;
 
   /// Terhubung ke Navidrome/Subsonic (Playlist Server hanya
   /// untuk Subsonic; Jellyfin tidak memakai bagian ini).
@@ -108,7 +112,10 @@ class ServerController extends ChangeNotifier {
       return;
     }
 
-    if (_savedType == ServerType.subsonic) {
+    if (_savedType == ServerType.monochrome) {
+      _service = MonochromeService(baseUrl: _savedUrl);
+      _status = 'Terhubung ke $_savedUrl (Monochrome)';
+    } else if (_savedType == ServerType.subsonic) {
       final password = await _secure.read(key: _kSubsonicPassword);
       if (password != null && _savedUsername.isNotEmpty) {
         _service = SubsonicService(
@@ -155,7 +162,15 @@ class ServerController extends ChangeNotifier {
 
       final prefs = await SharedPreferences.getInstance();
       final MusicServerService service;
-      if (type == ServerType.subsonic) {
+      if (type == ServerType.monochrome) {
+        final mono = MonochromeService(baseUrl: baseUrl);
+        await mono.ping();
+        service = mono;
+        await secure.delete(key: _kSubsonicPassword);
+        await secure.delete(key: _kJellyfinPassword);
+        await secure.delete(key: _kJellyfinToken);
+        await secure.delete(key: _kJellyfinUserId);
+      } else if (type == ServerType.subsonic) {
         final subsonic = SubsonicService(
           baseUrl: baseUrl,
           username: username.trim(),
@@ -485,4 +500,7 @@ class ServerController extends ChangeNotifier {
   /// Keluar dari Jellyfin + hapus kredensial tersimpan
   /// (password/token/UserId secure storage dan URL/username).
   Future<void> disconnectJellyfin() => disconnect();
+  Future<bool> testMonochrome(String url) => connect(type: ServerType.monochrome, url: url, username: 'monochrome', password: '');
+  Future<bool> saveMonochrome(String url) => connect(type: ServerType.monochrome, url: url, username: 'monochrome', password: '');
+  Future<void> disconnectMonochrome() => disconnect();
 }

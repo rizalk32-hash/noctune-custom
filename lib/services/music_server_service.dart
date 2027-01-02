@@ -1,7 +1,7 @@
 import '../models/server_song.dart';
 
 /// Tipe server pribadi yang didukung.
-enum ServerType { subsonic, jellyfin }
+enum ServerType { subsonic, jellyfin, monochrome }
 
 extension ServerTypeLabel on ServerType {
   String get label => switch (this) {
