@@ -152,7 +152,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                   // Ukuran yang sama untuk cover dan player embed:
                   // persegi maks 340, minimum 200 (aturan embed).
                   final size = constraints.maxWidth.clamp(200.0, 340.0);
-                  if (!isYouTube || !embed.showVideo) {
+                  if (!isYouTube) {
                     return ArtworkImage(
                       localSongId: entry.localSongId,
                       contentUri: entry.artworkContentUri,
@@ -174,7 +174,9 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                     child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Container(
+                      Opacity(
+                      opacity: embed.showVideo ? 1.0 : 0.01,
+                      child: Container(
                       color: Colors.black,
                       child: embed.checking
                           ? const Center(child: CircularProgressIndicator())
@@ -236,6 +238,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                                       key: embed.webViewKey,
                                       controller: webViewController,
                                     ),
+                      ),
                       ),
                       Positioned.fill(
                         child: IgnorePointer(

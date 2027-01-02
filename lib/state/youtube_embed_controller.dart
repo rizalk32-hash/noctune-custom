@@ -172,7 +172,13 @@ class YoutubeEmbedController extends ChangeNotifier
   bool get pausedForBackground => _pausedForBackground;
   bool get isPlaying => _isPlaying;
   bool get showVideo => _showVideo;
-  void toggleVideo() { _showVideo = !_showVideo; notifyListeners(); }
+  void toggleVideo() {
+    _showVideo = !_showVideo;
+    if (!_showVideo && _isPlaying) {
+      _bgKeepAliveChannel.invokeMethod('start').catchError((_) {});
+    }
+    notifyListeners();
+  }
 
   /// Posisi & durasi video dari IFrame API (pesan `time:` berkala),
   /// untuk seekbar Now Playing yang sama dengan lagu biasa.
@@ -245,10 +251,12 @@ class YoutubeEmbedController extends ChangeNotifier
   void play() {
     _runJs('window.__keepPlaying = true;');
     _bgKeepAliveChannel.invokeMethod('start').catchError((_) {});
-    if (!_appResumed || !_hasActivePlayer) return;
+    if (!_hasActivePlayer) return;
     _pausedForBackground = false;
+    _isPlaying = true;
     _runJs('if (window.noctunePlayer && noctunePlayer.playVideo) '
         '{ noctunePlayer.playVideo(); }');
+    notifyListeners();
   }
 
   void pause() {
