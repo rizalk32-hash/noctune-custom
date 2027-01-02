@@ -15,14 +15,14 @@ class MonochromeService implements MusicServerService {
   })  : baseUrl = normalizeServerUrl(baseUrl),
         _client = client ?? IOClient(HttpClient()..badCertificateCallback = (_, __, ___) => true);
 
-  static const String defaultServerUrl = 'https://monochrome-api.samidy.com';
+  static const String defaultServerUrl = 'https://apiv2.monochrome.st';
 
   static const List<String> _fallbackInstances = <String>[
-    'https://monochrome-api.samidy.com',
-    'https://api.monochrome.tf',
-    'https://triton.squid.wtf',
-    'https://hifi.geeked.wtf',
-    'https://tidal.kinoplus.online',
+    'https://apiv2.monochrome.st',
+    'https://wolf.qqdl.site',
+    'https://maus.qqdl.site',
+    'https://vogel.qqdl.site',
+    'https://katze.qqdl.site',
   ];
 
   static const List<String> _uptimeTrackers = <String>[
@@ -109,7 +109,7 @@ class MonochromeService implements MusicServerService {
           uri,
           headers: const <String, String>{
             'Accept': 'application/json',
-            'User-Agent': 'NoctuneMusicPlayer/1.0',
+            'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36',
           },
         ).timeout(const Duration(seconds: 8));
 
