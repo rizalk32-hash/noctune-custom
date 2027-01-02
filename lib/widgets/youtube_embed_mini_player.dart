@@ -24,7 +24,9 @@ class YoutubeEmbedMiniPlayer extends StatelessWidget {
     final entry = controller.currentEntry;
 
     if (true) {
-      return Positioned(
+      return Material(
+      color: Colors.transparent,
+      child: Padding(
         left: 10,
         right: 10,
         bottom: 6,
@@ -144,7 +146,9 @@ class YoutubeEmbedMiniPlayer extends StatelessWidget {
       );
     }
 
-    return Positioned(
+    return Material(
+      color: Colors.transparent,
+      child: Padding(
       right: 12,
       bottom: 96,
       child: Material(
@@ -237,6 +241,7 @@ class YoutubeEmbedMiniPlayer extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -382,8 +382,7 @@ class _MusicPlayerAppState extends State<MusicPlayerApp> {
                     fit: StackFit.expand,
                     children: [
                       child ?? const SizedBox.shrink(),
-                      YoutubeEmbedMiniPlayer(onExpand: _openNowPlaying),
-                      if (_splashVisible)
+                                if (_splashVisible)
                         Positioned.fill(
                           child: SonarSplash(
                             onDone: () {

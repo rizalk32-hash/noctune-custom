@@ -1,3 +1,4 @@
+import '../widgets/youtube_embed_mini_player.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -92,6 +93,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                       const SizedBox.shrink(),
                 ],
               ),
+            ),
+            YoutubeEmbedMiniPlayer(
+              onExpand: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const NowPlayingPage(),
+                  ),
+                );
+              },
             ),
             const MiniPlayer(),
           ],

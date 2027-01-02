@@ -604,7 +604,6 @@ class YoutubeEmbedController extends ChangeNotifier
     }
     final controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(Colors.black)
       ..addJavaScriptChannel(
         'NoctuneYT',
         onMessageReceived: (message) => handlePlayerMessage(message.message),
