@@ -507,6 +507,7 @@ class PlayerController extends ChangeNotifier {
           final playableUri = await mono.resolvePlayableUri(song.id);
           final updated = QueueEntry(id: entry.id, title: song.title, artist: song.artist, album: song.album, uri: playableUri, sourceType: SourceType.server, qualityLabel: "${song.codec ?? "FLAC"} · Monochrome", duration: song.duration ?? entry.duration, artUri: entry.artUri ?? mono.coverUri(song));
           _queue[_queueIndex] = updated;
+          notifyListeners();
           await handler.setQueueAndPlay([updated], 0);
         } catch (e) {
           _error = e.toString().replaceFirst('Exception: ', '');
@@ -579,6 +580,7 @@ class PlayerController extends ChangeNotifier {
   }
 
   void ensureEmbedLoaded({bool forceAudioFallback = false}) {
+    if (server?.monochromeService != null) return;
     final entry = currentEntry;
     if (entry == null || !entry.isYouTube) return;
     final embed = _embed;
