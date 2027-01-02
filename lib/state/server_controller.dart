@@ -108,6 +108,11 @@ class ServerController extends ChangeNotifier {
     _savedUsername = prefs.getString(_kUsername) ?? '';
 
     if (_savedUrl.isEmpty) {
+      _savedType = ServerType.monochrome;
+      _savedUrl = MonochromeService.defaultServerUrl;
+      _savedUsername = "monochrome";
+      _service = MonochromeService(baseUrl: _savedUrl);
+      _status = "Tersambung ke $_savedUrl (Monochrome)";
       notifyListeners();
       return;
     }
