@@ -570,11 +570,8 @@ class PlayerController extends ChangeNotifier {
       return;
     }
     if (!embed.hasSession || embed.blockedMessage != null) {
-      final rv = entry.youtubeVideoId?.trim();
-      if (rv == null || rv.isEmpty || rv.toLowerCase() == 'null') {
-        unawaited(_activate(_queueIndex));
-        return;
-      }
+      final rawVid = entry.youtubeVideoId?.trim() ?? '';
+      final rv = rawVid.toLowerCase() == 'null' ? '' : rawVid;
       unawaited(() async {
         await handler.setExternalEntry(entry);
         handler.updateExternalState(playing: true, position: Duration.zero);
