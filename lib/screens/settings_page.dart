@@ -1620,10 +1620,10 @@ class _JellyfinSettingsSectionState extends State<_JellyfinSettingsSection> {
               style: TextStyle(color: palette.accent, height: 1.45),
             ),
           ],
-          if (server.status.isNotEmpty) ...[
+          if ((server.status ?? '').isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              server.status,
+              server.status ?? '',
               style: TextStyle(
                 color: connected ? palette.accent : palette.textSecondary,
                 fontSize: 12.5,
